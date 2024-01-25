@@ -1,0 +1,23 @@
+!MS$FREEFORM
+! Microsoft Developer Studio generated include file.
+! Used by SUPERLST.rc
+!
+      integer, parameter :: IDD_DIALOG1                     = 101
+      integer, parameter :: IDC_CHECKS                      = 101
+      integer, parameter :: IDC_AUTO                        = 1000
+      integer, parameter :: BUT1                            = 1000
+      integer, parameter :: BUT2                            = 1004
+      integer, parameter :: BUT3                            = 1005
+      integer, parameter :: BUT4                            = 1006
+      integer, parameter :: BUT5                            = 1007
+      integer, parameter :: BUT6                            = 1008
+      integer, parameter :: BUT7                            = 1009
+      integer, parameter :: BUT8                            = 1010
+      integer, parameter :: BUT9                            = 1011
+      integer, parameter :: BUT10                           = 1012
+      integer, parameter :: BUT11                           = 1013
+      integer, parameter :: BUT12                           = 1014
+      integer, parameter :: BUT13                           = 1015
+      integer, parameter :: BUT14                           = 1016
+      integer, parameter :: BUT15                           = 1017
+      integer, parameter :: TITLE                           = 1019

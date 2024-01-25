@@ -1,0 +1,25 @@
+      FUNCTION MAGMOM (MAGDAY,IHMS,NOVMES,IGOD)
+*     ===============
+*  DAY NUMBER "MAGDAY" & IHMS (DDMMSS) -----> MOMENT IN SEC
+
+      Implicit none
+      INTEGER*4 MAGMOM, MAGDAY, IHMS, NOVMES, IGOD
+      INTEGER*2 INKAS, KASIAN(11), M, KAS, NOVME, KDM(12)
+      SAVE      KASIAN, KDM
+      DATA      KASIAN/0,0,0,1,1,1,1,2,2,2,2/,
+     1          KDM/31,59,90,120,151,181,212,243,273,304,334,365/
+
+      MAGMOM = MAGDAY
+      M      = (NOVMES+9) / 12
+      NOVME  = mod(NOVMES,12)
+      IF (NOVME.EQ.0)  NOVME = 12
+      KAS    = mod(IGOD+3,4)/3 + (NOVME+9)/12
+      INKAS  = mod(IGOD+3,4)   + M
+      IF (MAGMOM.LT.0.OR.MAGMOM.GT.1461)
+     1    WRITE (*,"(' MAGDAY',I5,' - ???')")  MAGMOM
+      IF (NOVMES.GT.0.AND.MAGMOM.LT.KDM(NOVME)+KAS)
+     1    MAGMOM = MAGMOM + 365*M + KASIAN(INKAS)
+      MAGMOM = (MAGMOM-1)*86400 + IHMS - IHMS/10000*2400 - IHMS/100*40
+
+      RETURN
+      END

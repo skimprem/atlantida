@@ -1,0 +1,11 @@
+*.pdf
+*.o
+*.mod
+*.a
+*.exe
+*.GRW
+*.INI
+*.DAT
+*.PRN
+build/atlantida/ATLANTIDA_V3.1_2020/
+.vscode/
