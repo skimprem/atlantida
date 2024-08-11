@@ -28,13 +28,868 @@ void print_char_array(char *arr, int N);
 long double PNKdif[1130][1130]; // Производные от Pnk + Pn0
 long double PNK[1130][1130];    // Присоединенные полиномы Лежандра + Pn0
 long double SN[100][100], EW[100][100];
-long double PI = 3.14159265358979323846264338, CONST = 0.430680029588666; // 2PI*G*ro mcGal/mm
+long double PI = 3.14159265358979323846264338327950288419716939937510582097494459230;
+long double CONST = 0.430680029588666; // 2PI*G*ro mcGal/mm
 long double ANKC[1130][1130], BNKC[1130][1130], ANKS[1130][1130], BNKS[1130][1130];
 long double FC[400][800], FS[400][800], FC_A[400][800], FS_A[400][800];
 long double DF[10001], DF1[10001];
-char spp4[49], lit, spp6[53], spp61[66], spp22[1000], spp62[66], spp23[1000], spp003[47];
+char spp4[49], lit, spp6[54], spp61[66], spp22[1000], spp62[66], spp23[1000], spp003[47];
 
-int main()
+long double P[97000][7][7], C[97000][7][7], A[4][4], B[4], RA[35000], ROR[35000], VS[35000];
+float FREQ1[1000], FREQ2[1000], DLT[1000];
+char aa1[1000], bb1[1000], cc1[1000], dd1[1000];
+long double VALUE1[1205];
+long double VALUE2[1205];
+long double REZULTS[1205];
+
+int delta_lat(char DataPath[])
+{
+    long double DATA;
+    char fullpath[1000];
+    int NTETA = 901, n, i; // Number of latitudes
+    int Nmin = 2, NLAT;
+    int NMAX = 1200;
+    int md, h;
+    long double LAT1, LAT2, LAT3, DRLAT;
+    long double lt, LATITUDE;
+    FILE *np, *kp, *sp, *rp;
+
+    // lp=fopen("/ATLANTIDA31/ATLANTIDA31/DELTA_LAT/proverka.txt","w");
+    sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/MODEL.txt");
+    sp = fopen(fullpath, "r");
+    sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LAT.txt");
+    rp = fopen(fullpath, "r");
+    fscanf(sp, "%d%d", &md, &h);
+    fscanf(rp, "%Lf", &lt);
+    LATITUDE = lt;
+    if (LATITUDE < 0)
+        LATITUDE = -LATITUDE;
+    LATITUDE = 90.0 - LATITUDE;
+    fclose(sp);
+    fclose(rp);
+
+    if (md == 1 && h == 1)
+    {
+        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LLR_IASP91_12H_01DEG_ALL.txt");
+        np = fopen(fullpath, "r");
+    }
+    if (md == 1 && h == 2)
+    {
+        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LLR_IASP91_24H_01DEG_ALL.txt");
+        np = fopen(fullpath, "r");
+    }
+    if (md == 2 && h == 1)
+    {
+        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LLR_PREM_12H_01DEG_ALL.txt");
+        np = fopen(fullpath, "r");
+    }
+    if (md == 2 && h == 2)
+    {
+        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LLR_PREM_24H_01DEG_ALL.txt");
+        np = fopen(fullpath, "r");
+    }
+    sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/DELTA.txt");
+    kp = fopen(fullpath, "w");
+
+    LAT1 = LATITUDE * 10.0;
+    NLAT = (int)LAT1;
+    DRLAT = LAT1 - NLAT * 1.0;
+    // fprintf(lp,"%d %d %Lf %Lf %d %Lf\n",md,h,lt, LATITUDE,NLAT, DRLAT);
+
+    for (n = 0; n <= NLAT - 1; n++)
+    {
+        // fscanf(np,"\n");
+        fscanf(np, "%Lf", &LAT2);
+        // fprintf(lp,"%.7Lf\n",LAT2);
+        for (i = 0; i <= NMAX; i++)
+        {
+            fscanf(np, "%Lf\n", &DATA);
+            VALUE1[i] = DATA;
+        }
+    }
+    fscanf(np, "%Lf", &LAT2);
+    // fprintf(lp,"%.7Lf\n",LAT2);
+    for (i = 0; i <= NMAX; i++)
+    {
+        fscanf(np, "%Lf\n", &DATA);
+        VALUE1[i] = DATA;
+    }
+    fscanf(np, "%Lf", &LAT3);
+    // fprintf(lp,"%.7Lf\n",LAT3);
+    for (i = 0; i <= NMAX; i++)
+    {
+        fscanf(np, "%Lf\n", &DATA);
+        VALUE2[i] = DATA;
+    }
+    // fprintf(lp,"%f",LAT2);
+    for (i = 0; i <= NMAX; i++)
+    {
+        REZULTS[i] = ((LATITUDE - LAT2) * VALUE2[i] + (LAT3 - LATITUDE) * VALUE1[i]) / 0.1;
+        fprintf(kp, "%d %.10Le\n", i, REZULTS[i]);
+    }
+
+    // fprintf(lp,"  %.10Lf %.10Lf\n",LATITUDE-LAT2,LAT3-LATITUDE);
+    // fprintf(lp,"\n"); fprintf(lp,"  %.10Lf %.10Lf %.10Lf\n",LAT2,LAT3,LATITUDE);
+    // for(i=0;i<=NMAX;i++){fprintf(lp,"%d %.10Le %.10Le %.10Le\n",i,VALUE1[i], VALUE2[i], REZULTS[i]);}
+    fclose(kp);
+    fclose(np);
+    // fclose(lp);
+    // return 0;
+    // exit(0);
+}
+
+int delta(char IniPath[], char DataPath[])
+{
+	// int system(const char *);
+	char t, aa, bb, cc, dd, spp2[120], OL, ROWS, LD, lit, GG1;
+        char fullpath[1000];
+	int N, i, j, kol, k, kk, kkk, q, p, NN, ss, ttt, num, ppp;
+	float fq1, fq2, koef, koef2, koef3, FREQ_START, FREQ_FIN, LAT, LONG, ALT, h0, hpl, l0, lpl;
+	long double TETA, STEP_TETA;
+	int PREM, IASP, AK15, LAT_DEP; // кошарота; Шаг; Количество широт
+	long double p2, PSI, ga, delta, delta3, delta4, eps, deps;
+	long double aaa, bbb, ccc, epsmantle;
+	long double T, R, KF1, KF2, KF3, KF4, KF5, KF6, KF7, KF8, KF9, KF10, KF11, KF12, KF13, KF14, KF15, G1, RC, NU, ROC, VSTR;
+	long double GM_NORM, RM_NORM, D, F, W, AA, K, S, BB;
+	long double DETA, DELTAH, HNORM, H, DELTAT, DELTAR, TNORM, RNORM, K1, L, KB, LB;
+	long double N11, N22, G;
+	FILE *fp, *lp, *kf, *pr, *tst, *ir;
+
+	printf("delta.exe program ...\n");
+
+	tst = fopen("PROLET.GRW", "w");
+	if (tst == NULL) {
+		perror("Error opening file: ");
+	} else {
+		printf("File PROLET.GRW opened for writing\n");
+	};
+	// mst=fopen("/ATLANTIDA31/my_test.txt","w");
+	// Reading of INI.TXT
+	ir = fopen(IniPath, "r");
+	fgets(spp2, 100, ir);
+	fscanf(ir, "%c %c %c\n", &OL, &ROWS, &LD);
+	if (LD == 'Y')
+		LAT_DEP = 1;
+	if (LD == 'N')
+		LAT_DEP = 0;
+
+	fgets(spp2, 100, ir);
+	fscanf(ir, "%f %f %f\n", &LAT, &LONG, &ALT);
+
+	if (LAT >= 0)
+		TETA = (90.0 - LAT) * PI / 180.0;
+	if (LAT < 0)
+		TETA = (90.0 + LAT) * PI / 180.0;
+	LAT = LAT * PI / 180.0;
+	// fprintf(tst,"%.5Lf\n",TETA*180.0/PI);
+	// if(LAT_DEP==0)  TETA=45.0*PI/180.0;
+	// fgets(spp2,100,ir);
+	fscanf(ir, "%c", &GG1);
+	fgets(spp2, 100, ir);
+	fgets(spp2, 100, ir);
+	fscanf(ir, "%c", &lit);
+	fgets(spp2, 100, ir);
+	if (lit == 'P')
+		PREM = 1;
+	if (lit == 'I')
+		IASP = 1;
+	if (lit == 'A')
+		AK15 = 1;
+	fgets(spp2, 100, ir);
+	fgets(spp2, 100, ir);
+	fgets(spp2, 100, ir);
+	fscanf(ir, "%f %f", &FREQ_START, &FREQ_FIN);
+
+	if (PREM == 1 && GG1 == 'G')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef_NEW.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86741;
+	}
+	if (IASP == 1 && GG1 == 'G')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86739;
+	}
+	if (AK15 == 1 && GG1 == 'G')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86742;
+	}
+
+	if (PREM == 1 && GG1 == '2')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef_NEW_H.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86741;
+	}
+	if (IASP == 1 && GG1 == '2')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_H.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86739;
+	}
+	if (AK15 == 1 && GG1 == '2')
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_H.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86742;
+	}
+
+	if (PREM == 1 && (GG1 == '3' || GG1 == '4'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef_NEW_L.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86741;
+	}
+	if (IASP == 1 && (GG1 == '3' || GG1 == '4'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_L.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86739;
+	}
+	if (AK15 == 1 && (GG1 == '3' || GG1 == '4'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_L.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86742;
+	}
+
+	if (PREM == 1 && (GG1 == '5' || GG1 == '6'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef_NEW_GAMMA.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86741;
+	}
+	if (IASP == 1 && (GG1 == '5' || GG1 == '6'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_GAMMA.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86739;
+	}
+	if (AK15 == 1 && (GG1 == '5' || GG1 == '6'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef_NEW_GAMMA.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86742;
+	}
+
+	if (PREM == 1 && (GG1 == '7' || GG1 == '8' || GG1 == '9'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef_NEW_H_and_L.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86741;
+	}
+	if (IASP == 1 && (GG1 == '7' || GG1 == '8' || GG1 == '9'))
+	{
+                sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/IASP_koef_NEW_H_and_L.txt");
+		kf = fopen(fullpath, "r");
+		NN = 86739;
+	}
+
+	G1 = 3.0;
+	if (IASP == 1)
+	{
+		ROC = 1.79593681547752;
+		VSTR = -1.08830607005315;
+		epsmantle = 0.00254733497111952;
+	}
+	if (PREM == 1)
+	{
+		ROC = 1.79593681547752;
+		VSTR = -1.08830607005315;
+		epsmantle = 0.00254733497111952;
+	}
+	if (AK15 == 1)
+	{
+		ROC = 1.79593681547752;
+		VSTR = -1.08830607005315;
+		epsmantle = 0.00254810817950952;
+	}
+
+	RC = 0.546225082404646;
+	// NU=-0.373374926;
+	// ROC=1.79521464253676;
+	// VSTR=-1.08786844600213;
+	GM_NORM = 1.00;
+	RM_NORM = 1.00;
+
+	// if(IASP==1)np=fopen("LLR_IASP91_12H.txt","w");
+	// if(PREM==1)np=fopen("LLR_PREM_12H.txt","w");
+
+	// kp=fopen("proverka.txt","w");
+
+        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/nu.txt");
+	lp = fopen(fullpath, "r");
+	for (i = 1; i <= 34803; i++)
+	{
+		fscanf(lp, "%Lf %Lf %Lf\n", &aaa, &bbb, &ccc);
+		RA[i] = aaa;
+		ROR[i] = bbb;
+		VS[i] = ccc;
+	}
+	fclose(lp);
+
+	p2 = (1.0 / 3.0 - cos(TETA) * cos(TETA)); // Знак минус - вторая редакция
+
+	for (N = 2; N <= 4; N++) // Цикл по порядку n
+	{
+		D = 0.0;
+		F = 0.0;
+		W = 0.0;
+		AA = 0.0;
+		K = 0.0;
+		S = 0.0;
+		BB = 0.0;
+		K1 = 0.0;
+		L = 0.0;
+		DETA = 0.0;
+		DELTAH = 0.0;
+		HNORM = 0.0;
+		H = 0.0;
+		DELTAT = 0.0;
+		DELTAR = 0.0;
+		TNORM = 0.0;
+		RNORM = 0.0;
+		KB = 0.0;
+		LB = 0.0;
+		N11 = 0.0;
+		N22 = 0.0;
+		// N=200;
+		N11 = N + 1;
+		N22 = N + 2;
+
+		// k=1;
+		// j=1;
+		// i=1;
+		kol = 0;
+		T = 0.0;
+		R = 0.0;
+		KF1 = 0.0;
+		KF2 = 0.0;
+		KF3 = 0.0;
+		KF4 = 0.0;
+		KF5 = 0.0;
+		KF6 = 0.0;
+		KF7 = 0.0;
+		KF8 = 0.0;
+		KF9 = 0.0;
+
+		if (PREM == 1 && N == 2)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_PREM_12H_LAT_NEW2.txt");
+			fp = fopen(fullpath, "rt");
+		if (AK15 == 1 && N == 2)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_AK135_12H_LAT_NEW_333_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (IASP == 1 && N == 2)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_IASP_12H_LAT_NEW6.txt");
+			fp = fopen(fullpath, "rt");
+		if (PREM == 1 && N == 3)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_PREM_12H_LAT_NEW_M3_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (IASP == 1 && N == 3)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_IASP_12H_LAT_NEW_M3_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (AK15 == 1 && N == 3)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_IASP_12H_LAT_NEW_M3_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (PREM == 1 && N == 4)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_PREM_12H_LAT_NEW_M4_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (IASP == 1 && N == 4)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_IASP_LAT_NEW_M4_tau.txt");
+			fp = fopen(fullpath, "rt");
+		if (AK15 == 1 && N == 4)
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/KF_IASP_LAT_NEW_M4_tau.txt");
+			fp = fopen(fullpath, "rt");
+
+		if (N <= 140)
+		{
+			NU = 0.0;
+			for (i = 110; i <= 34803; i++)
+			{
+				ss = i - 1;
+				NU = NU - (NU * NU + 2.0 * (1.0 * N + 1.0) * NU / RA[i] + G1 * ROR[i] / VS[i]) * (RA[i] - RA[ss]);
+			}
+		}
+		if (N > 140)
+			NU = 0.0;
+
+		G = ROC / (N * (2.0 * N + 1.0));
+		// printf("n=%d nteta=%d\r",N,ttt);
+
+		for (i = 1; i <= 2; i++)
+		{
+			do
+			{
+				fscanf(fp, "%c", &t);
+			} while (t != '\n');
+		}
+		for (k = 1; k <= NN; k++)
+		{
+			for (i = 1; i <= 6; i++)
+			{
+				for (j = 1; j <= 6; j++)
+				{
+					P[k][i][j] = 0.0;
+					C[k][i][j] = 0.0;
+				}
+			}
+		}
+
+		for (k = 1; k <= NN; k++)
+		{
+
+			fscanf(fp, "%Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf %Lf\n", &T, &R, &KF1, &KF2, &KF3, &KF4, &KF5, &KF6, &KF7, &KF8, &KF9, &KF10, &KF11, &KF12, &eps, &deps, &KF13, &KF14, &KF15);
+			// fprintf(kp,"%Le %Le %Le %Le %Le %Le %Le %Le %Le %Le %Le %Le %Le %Le\n",T,R,KF1,KF2,KF3,KF4,KF5,KF6,KF7,KF8,KF9,KF10,KF11,KF12);
+			// KF2=KF2+3.0*KF1*eps*R*p2;
+
+			KF1 = KF1 * (1 - eps * p2);
+			PSI = KF1 * KF5 * (KF11 - 3.0 * R * KF12) * p2 / 2.0 /*-6.0*eps*p2*/;
+			if (k == 1)
+				VSTR = KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0;
+			if (k == NN)
+				ga = KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0;
+			// deps=0.0;
+			// fprintf(kp,"\n");
+			P[k][1][1] = (1.0 / R) * (1.0 * N - 2.0 * KF3) * T + 1.0;
+			P[k][1][2] = 1.0 * (N * (1.0 * N + 1.0) - PSI) * (1.0 / (R * R)) * KF3 * T / (2.0 * N + 1.0);
+			P[k][1][3] = 0.0;
+			P[k][1][4] = 0.0;
+			P[k][1][5] = 0.0;
+			P[k][1][6] = 1.0 * N * KF4 * T;
+			P[k][2][1] = (-1.0) * (2.0 * N + 1.0) * T;
+			P[k][2][2] = (1.0 / R) * (1.0 * N + 2.0) * T + 1.0;
+			P[k][2][3] = 0.0;
+			P[k][2][4] = 0.0;
+			P[k][2][5] = (1.0 * N / (R * R * KF8)) * T;
+			P[k][2][6] = 0.0;
+			P[k][3][1] = G1 * KF1 * (2.0 * N + 1.0) * T;
+			P[k][3][2] = 0.0;
+			P[k][3][3] = (1.0 * N / R) * T + 1.0;
+			P[k][3][4] = (1.0 / (R * R)) * (1.0 * N + 1.0) * T;
+			P[k][3][5] = 0.0;
+			P[k][3][6] = 0.0;
+			P[k][4][1] = 0.0;															// caiaia ciaea
+			P[k][4][2] = ((PSI - 3.0 * eps * p2) / (N + 1.0) - 1.0 * N) * G1 * KF1 * T; // caiaia ciaea
+			P[k][4][3] = (N)*T;															// caiaia ciaea
+			P[k][4][4] = (N / R) * T + 1.0;												// caiaia ciaea
+			P[k][4][5] = 0.0;
+			P[k][4][6] = 0.0;
+			// P[k][5][1]=(-1.0)*((2.0*R*KF6+KF1*R*R*(KF2+KF10*p2+KF12*(2.0+3.0*p2)/3.0))*(2.0*N+1.0)/N)*T;
+			P[k][5][1] = (-1.0) * (2.0 * R * KF6 + KF1 * R * R * (KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0) /*-2.0*KF1*KF12*R*R*sin(TETA)*sin(TETA)*/) * (2.0 * N + 1.0) * T / N;
+			if (N == 2)
+				P[k][5][2] = ((1.0 * N + 1.0) * 2.0 * KF7 + 2.0 * KF8 * (1.0 * N * N + 1.0 * N - 1.0) / N - 4.0 * KF9 * (KF3 / KF4 + KF8) * (PSI) / N - 2.0 * KF1 * R * KF12 * sin(TETA) * sin(TETA) / N) * T; // caiaia ciaea   auei    -6.0*eps*p2*KF8/N
+			if (N == 3)
+				P[k][5][2] = ((1.0 * N + 1.0) * 2.0 * KF7 + 2.0 * KF8 * (1.0 * N * N + 1.0 * N - 1.0) / N - 4.0 * KF9 * (KF3 / KF4 + KF8) * (PSI) / N - KF1 * R * KF12 * (9.0 - 4.0 * cos(TETA) * cos(TETA)) / N) * T;
+			if (N == 4)
+				P[k][5][2] = ((1.0 * N + 1.0) * 2.0 * KF7 + 2.0 * KF8 * (1.0 * N * N + 1.0 * N - 1.0) / N - 4.0 * KF9 * (KF3 / KF4 + KF8) * (PSI) / N - 4.0 * KF1 * R * KF12 * (4.0 - cos(TETA) * cos(TETA)) / N) * T;
+			P[k][5][3] = (-1.0) * KF1 * R * R / N * T;
+			P[k][5][4] = 0.0;
+			P[k][5][5] = (N / R) * T + 1.0; // caiaia ciaea
+			P[k][5][6] = (-1.0) * R * R * KF3 * (2.0 * N + 1.0) * T;
+			if (N == 2)
+				P[k][6][1] = (((4.0 / (R * R)) * KF8 + (4.0 / R) * KF1 * (KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0) + (8.0 / (R * R)) * KF3 * KF8 + 2.0 * KF8 * PSI / (R * R) - 2.0 * KF1 * KF12 / R - 4.0 * KF1 * KF12 * cos(TETA) * cos(TETA) / R) / N) * T;
+			if (N == 3)
+				P[k][6][1] = (((4.0 / (R * R)) * KF8 + (4.0 / R) * KF1 * (KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0) + (8.0 / (R * R)) * KF3 * KF8 + 2.0 * KF8 * PSI / (R * R) - 2.0 * KF1 * KF12 / R - 1.0 * KF1 * KF12 * (9.0 - 4.0 * sin(TETA) * sin(TETA)) / R) / N) * T;
+			if (N == 4)
+				P[k][6][1] = (((4.0 / (R * R)) * KF8 + (4.0 / R) * KF1 * (KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0) + (8.0 / (R * R)) * KF3 * KF8 + 2.0 * KF8 * PSI / (R * R) - 2.0 * KF1 * KF12 / R - 4.0 * KF1 * KF12 * (4.0 - sin(TETA) * sin(TETA)) / R) / N) * T;
+			// P[k][6][1]=((4.0/(R*R)*KF8+4.0/R*KF1*(KF2+KF10*p2+KF12*(2.0+3.0*p2)/3.0)+(8.0/(R*R))*KF3*KF8+2.0*KF8*PSI-2.0*KF1*KF12/R-4.0*KF1*KF12*cos(TETA)*cos(TETA)/R)/N)*T;
+			P[k][6][2] = ((-1.0) / (R * R)) * ((KF1 * (KF2 + KF10 * p2 + KF12 * (2.0 + 3.0 * p2) / 3.0) + (2.0 / R) * KF8 + (4.0 / R) * KF3 * KF8) * (1.0 * N + 1.0 - (PSI) / N) + PSI * KF8 * (2.0 * KF8 / KF1) * KF13 / N) * T / (2.0 * N + 1.0) /*+8.0*KF1*KF12*cos(TETA)*cos(TETA)*T/(R*R*N*(2.0*N+1.0))*/;
+			// P[k][6][2]=((-1.0)/(R*R))*(KF1*(KF2+KF10*p2+KF12*(2.0+3.0*p2)/3.0)+(2.0/R)*KF8+(4.0/R)*KF3*KF8)*((1.0*N+1.0-PSI/N)/(2.0*N+1.0))*T+8.0*KF1*KF12*cos(TETA)*cos(TETA)*T/(R*R*N*(2.0*N+1.0));
+			P[k][6][3] = 0.0;
+			P[k][6][4] = ((-1.0) * KF1 / (R * R)) * (1.0 * N + 1.0) / (1.0 * N * (2.0 * N + 1.0)) * T;
+			P[k][6][5] = ((1.0 / (R * R * R * R)) * N * (1.0 * N + 1.0) / (2.0 * N + 1.0)) * T;
+			P[k][6][6] = (1.0 / R) * (1.0 * N - 4.0 * KF8 * KF4) * T + 1.0; // caiaia ciaea
+		}
+		// fprintf(kp,"%Le %Le\n",VSTR, ga);
+		// for(k=1;k<=NN;k++){for(i=1;i<=6;i++){for(j=1;j<=6;j++){fprintf(kp,"%.17le ",P[k][i][j]);}}fprintf(kp,"\n");}
+
+		kol = k - 1;
+
+		for (i = 1; i <= 6; i++)
+		{
+			for (j = 1; j <= 6; j++)
+			{
+				C[NN][i][j] = P[NN][i][j];
+			}
+		}
+
+		for (p = NN; p >= 2; p--)
+		{
+			q = p - 1;
+			C[q][i][k] = 0.0;
+			for (i = 1; i <= 6; i++)
+			{
+				for (k = 1; k <= 6; k++)
+				{
+					for (j = 1; j <= 6; j++)
+					{
+
+						C[q][i][k] = C[q][i][k] + P[q][i][j] * C[p][j][k];
+					}
+				}
+			}
+		}
+
+		// for(k=1;k<=NN;k++){for(i=1;i<=6;i++){for(j=1;j<=6;j++){fprintf(kp,"%.17le ",C[k][i][j]);}}fprintf(kp,"\n");}
+		T = 0.0;
+		R = 0.0;
+		// D=((-1.0)/(3.0*N))*(GM_NORM*GM_NORM)*powl(RM_NORM,N11);    for loading
+		D = 0.0; // for volume
+		F = (RC * (N + RC * NU)) / (N + 1);
+		W = ROC * (1.0 - epsmantle * p2) / (N * (2.0 * N + 1));						 // замена знака
+		AA = ((2.0 * N + 1) / (N + 1)) * (-ga);										 //*-ga
+		K = G1 * ROC * RC * RC * (1.0 - epsmantle * p2) * ((2.0 * N + 1) / (N + 1)); // замена знака
+		S = (ROC * (1.0 - epsmantle * p2) * VSTR) / N;								 // замена знака
+		BB = RM_NORM;
+		for (i = 1; i <= 3; i++)
+		{
+			for (j = 1; j <= 3; j++)
+			{
+				A[i][j] = 0.0;
+			}
+		}
+		for (j = 1; j <= 3; j++)
+		{
+			B[j] = 0.0;
+		}
+		i = 2;
+		A[1][1] = F * C[i][3][1] - K * C[i][1][1] - C[i][4][1];
+		A[1][2] = F * C[i][3][2] - K * C[i][1][2] - C[i][4][2];
+		A[1][3] = F * (C[i][3][3] - C[i][3][4] * BB) - K * (C[i][1][3] - C[i][1][4] * BB) + C[i][4][4] * BB - C[i][4][3];
+		B[1] = AA * (C[i][4][4] + K * C[i][1][4] - F * C[i][3][4]) + D * (C[i][4][6] + K * C[i][1][6] - F * C[i][3][6]);
+		A[2][1] = C[i][5][1];
+		A[2][2] = C[i][5][2];
+		A[2][3] = C[i][5][3] - C[i][5][4] * BB;
+		B[2] = (-1.0) * C[i][5][4] * AA - C[i][5][6] * D;
+		A[3][1] = (-1.0) * (W * C[i][3][1] + S * C[i][1][1] + C[i][6][1]);
+		A[3][2] = (-1.0) * (W * C[i][3][2] + S * C[i][1][2] + C[i][6][2]);
+		A[3][3] = (-1.0) * (W * (C[i][3][3] - BB * C[i][3][4]) + S * (C[i][1][3] - BB * C[i][1][4]) + C[i][6][3] - BB * C[i][6][4]);
+		// fprintf(np, "W=%.14le C[1][3][3]=%.14le C[1][3][4]=%.14le BB=%.14le S=%.14le C[1][1][3]=%.14le C[1][1][4]=%.14le C[1][6][3]=%.14le C[1][6][4]=%.14le\n",W,C[1][3][3],C[1][3][4],BB,S,C[1][1][3],C[1][1][4],C[1][6][3],C[1][6][4]);
+		B[3] = AA * (C[i][6][4] + S * C[i][1][4] + W * C[i][3][4]) + D * (C[i][6][6] + S * C[i][1][6] + W * C[i][3][6]);
+		DETA = A[1][1] * (A[2][2] * A[3][3] - A[2][3] * A[3][2]) - A[1][2] * (A[2][1] * A[3][3] - A[2][3] * A[3][1]) + A[1][3] * (A[2][1] * A[3][2] - A[2][2] * A[3][1]);
+		DELTAH = B[1] * (A[2][2] * A[3][3] - A[2][3] * A[3][2]) - A[1][2] * (B[2] * A[3][3] - A[2][3] * B[3]) + A[1][3] * (B[2] * A[3][2] - A[2][2] * B[3]);
+		HNORM = DELTAH / DETA;
+		DELTAT = A[1][1] * (B[2] * A[3][3] - A[2][3] * B[3]) - B[1] * (A[2][1] * A[3][3] - A[2][3] * A[3][1]) + A[1][3] * (A[2][1] * B[3] - B[2] * A[3][1]);
+		TNORM = DELTAT / DETA;
+		DELTAR = A[1][1] * (A[2][2] * B[3] - B[2] * A[3][2]) - A[1][2] * (A[2][1] * B[3] - B[2] * A[3][1]) + B[1] * (A[2][1] * A[3][2] - A[2][2] * A[3][1]);
+		RNORM = DELTAR / DETA;
+		H = (HNORM * (2.0 * N + 1)) / powl(RM_NORM, N);
+		T = TNORM / powl(RM_NORM, N);
+		R = RNORM / powl(RM_NORM, N);
+		K1 = R - GM_NORM * RM_NORM;
+		L = H;
+		// KB=(-1.0)*N*K1*1000;      for loading
+		// LB=(-1.0)*L*1000;
+		KB = K1; // volume
+		LB = L;
+
+		// fprintf(np, "D=%.14le F=%.14le W=%.14le AA=%.14le K=%.14le S=%.14le BB=%.14le\n",D,F,W,AA,K,S,BB);
+
+		/*k=1;
+		for(i=1; i<=6; i++)
+			{
+				//fprintf(np,"C = \n");
+				for(j=1; j<=6; j++)
+				{
+					fprintf(np, "%.14le  ", C[k][i][j]);
+				}
+				//fprintf(np,"\n");
+		} */
+
+		/*for(i=1; i<=3; i++)
+			{
+				//fprintf(np,"A= \n");
+				for(j=1; j<=3; j++)
+				{
+					fprintf(np, "%.14le  ", A[i][j]);
+				}
+
+		}
+
+		fprintf(np,"\n");
+				//fprintf(np,"B = \n");
+				for(j=1; j<=3; j++)
+				{
+					fprintf(np, "%.14le  ", B[j]);
+				}
+				fprintf(np,"\n"); */
+
+		// fprintf(np, "DETA=%.14le DELTAH=%.14le HNORM=%.14le DELTAT=%.14le TNORM=%.14le DELTAR=%.14le\n",DETA,DELTAH,HNORM,DELTAT,TNORM,DELTAR);
+		// fprintf(np, "RNORM=%.14le H=%.14le T=%.14le R=%.14le K1=%.14le L=%.14le\n",RNORM,H,T,R,K1,L);
+
+		// delta=1.0+LB-1.5*KB;
+		// fprintf(np, "NO_NUT_CORR %d   %.4Lf %.14Le %.14Le %.14Le %.14Le %.14Le\n",N,TETA*180.0/PI,p2,KB,LB,T,delta);
+		// if(N==2) {LB=LB+0.00054; KB=KB+0.00019;}
+		if (N == 2)
+		{
+			delta = 1.0 + LB - 1.5 * KB;
+		}
+		if (N == 3)
+		{
+			delta3 = 1.0 + (2.0 / 3.0) * LB - (4.0 / 3.0) * KB;
+		}
+		if (N == 4)
+		{
+			delta4 = 1.0 + (1.0 / 2.0) * LB - (5.0 / 4.0) * KB;
+		}
+		// fprintf(np, "YES NUT CORR%d  %.4Lf %.14Le %.14Le %.14Le %.14Le %.14Le\n",N,TETA*180.0/PI,p2,KB,LB,T,delta);
+
+		// fprintf(fp,"LAYER=%d F=%.16lE G=%.16lE H=%.16lE DELTA=%.16lE DELTAA=%.16lE DELTAB=%.16lE DELAC=%.16lE a=%.26lE b=%.26lE c=%.26lE\n",j,F[i][j],G[i][j],H[i][j],DELTA[i][j],DELTAA[i][j],DELTAB[i][j],DELTAC[i][j],AA[i][j],BB[i][j],CC[i][j]);
+		// for(k=1; k<=kol; k++)
+		//{
+		//	for(i=1; i<=6; i++)
+		//	{
+		//		for(j=1; j<=6; j++)
+		//		{
+		//			fprintf(np, "%.14le ", C[k][i][j]);
+		//		}
+
+		//	}
+		//	fprintf(np,"\n");
+		//}
+		fclose(fp);
+	}
+
+	// fclose(np);
+
+	// Delta-factors of waves calculations
+	ppp = 0;
+	for (i = 1; i <= 276; i++)
+	{
+		if (GG1 == 'G' || GG1 == '2' || GG1 == '3' || GG1 == '4' || GG1 == '5' || GG1 == '6')
+		{
+			fscanf(kf, "%d %f %f %f %f %f %c%c%c%c\n", &num, &fq1, &fq2, &koef, &koef2, &koef3, &aa, &bb, &cc, &dd);
+		}
+		if (GG1 == '7' || GG1 == '8' || GG1 == '9')
+		{
+			fscanf(kf, "%d %f %f %f %f %f %f %c%c%c%c\n", &num, &fq1, &fq2, &h0, &hpl, &l0, &lpl, &aa, &bb, &cc, &dd);
+		}
+		FREQ1[i] = fq1;
+		FREQ2[i] = fq2;
+		aa1[i] = aa;
+		bb1[i] = bb;
+		cc1[i] = cc;
+		dd1[i] = dd;
+		// if(i<=2)DLT[i]=koef;
+		if (GG1 == 'G')
+		{
+			if (i > 73)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			if (i >= 1 && i <= 73)
+				DLT[i] = koef + koef2 * (3.0 / (4.0 * sqrt(5.0))) * (3.0 - 30.0 * cos(TETA) * cos(TETA) + 35.0 * cos(TETA) * cos(TETA) * cos(TETA) * cos(TETA)) / (3.0 * cos(TETA) * cos(TETA) - 1.0) + koef3 * (2.0 / sqrt(5.0)) / (3.0 * cos(TETA) * cos(TETA) - 1.0);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+		}
+		if (GG1 == '2' && i <= 274)
+		{
+			if (i > 72)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			if (i >= 1 && i <= 72 && koef > 0.4)
+				DLT[i] = koef;
+			if (i >= 1 && i <= 72 && koef < 0.4)
+				DLT[i] = koef;
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+		}
+		if (GG1 == '3' && i <= 274)
+		{
+			if (i >= 1 && i <= 72)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			if (i > 72 && i <= 172 && koef > 0.04)
+				DLT[i] = koef + 3.0 * koef2 * cos(TETA) * cos(TETA) - 1.25 * koef2 + 0.00061;
+			if (i > 72 && i <= 172 && koef < 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			if (i > 72 && koef > 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5) + 1.5 * koef2 * sin(TETA) * sin(TETA) + 0.0024;
+			if (i > 72 && koef < 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+		}
+		if (GG1 == '4' && i <= 274)
+		{
+			if (i >= 1 && i <= 72)
+				DLT[i] = 0.0;
+			if (i > 72 && i <= 172 && koef > 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5) - (1.0 / 3.0) * sqrtl(24.0 * PI / 5.0) * (-0.00022) + 0.00121 * cos(2.0 * TETA);
+			if (i > 72 && i <= 172 && koef < 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			if (i > 72 && koef > 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5) + 0.0024 * cos(TETA) * cos(TETA);
+			if (i > 72 && koef < 0.04)
+				DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+		}
+		if ((GG1 == '5' || GG1 == '6') && i <= 274)
+		{
+			DLT[i] = koef + koef2 * (1.5 * cos(TETA) * cos(TETA) - 0.5);
+		}
+		if (GG1 == '7' && i <= 274)
+		{
+			if (i >= 1 && i <= 72 && h0 > 0.5)
+				DLT[i] = 3.0 * l0 * cos(2 * LAT) + h0 * (1.5 * sin(LAT) * sin(LAT) - 0.5) + sqrtl(4.0 * PI / 5.0) * 0.0001; //(20)
+			if (i >= 1 && i <= 72 && h0 < 0.5)
+				DLT[i] = -sqrtl(5.0) * (l0 * (7.5 * sin(LAT) * (2.0 * cos(LAT) * cos(LAT) - sin(LAT) * sin(LAT)) + 1.5 * sin(LAT)) + h0 * (2.5 * sin(LAT) * sin(LAT) * sin(LAT) - 1.5 * sin(LAT))); //(30)
+			if (i > 72 && i <= 172 && h0 > 0.5)
+				DLT[i] = -4.0 * (l0 + lpl / 4.0 - (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) / 4.0 - 3.0 * lpl * cos(2.0 * LAT) + 0.00061) * sin(2.0 * LAT); //(21)
+			if (i > 72 && i <= 172 && h0 < 0.5)
+				DLT[i] = (3.0 * sqrtl(15.0) / 16.0) * (((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * (11.0 - 45.0 * sin(LAT) * sin(LAT)) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * (5.0 * sin(LAT) * sin(LAT) - 1.0)) * cos(LAT)); //(31)
+			if (i >= 173 && i <= 271 && h0 > 0.5)
+				DLT[i] = -2.0 * (l0 + lpl + 0.0024) * cos(2.0 * LAT) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT); //(22)
+			if (i >= 173 && i <= 271 && h0 < 0.5)
+				DLT[i] = (3.0 * sqrtl(3.0) / 2.0) * ((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * (sin(LAT) * (2 * sin(LAT) * sin(LAT) - cos(LAT) * cos(LAT)) - 3.0 * cos(LAT) * sin(2.0 * LAT)) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT) * sin(LAT)); //(32)
+			if (i > 271)
+				DLT[i] = 3.0 * (l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * (2.0 * sin(LAT) * sin(LAT) - cos(LAT) * cos(LAT)) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT) * cos(LAT); //(33)
+			DLT[i] = fabs(DLT[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %f %c%c%c%c\n",num,fq1,fq2,h0, hpl, l0, lpl, aa,bb,cc,dd);
+		}
+
+		if (GG1 == '8' && i <= 274)
+		{
+			if (i >= 1 && i <= 72 && h0 > 0.5)
+				DLT[i] = -3.0 * l0 * sin(LAT) * sin(LAT) + h0 * (1.5 * sin(LAT) * sin(LAT) - 0.5) + sqrtl(4.0 * PI / 5.0) * 0.0001; //(20)
+			if (i >= 1 && i <= 72 && h0 < 0.5)
+				DLT[i] = -sqrtl(5.0) * (l0 * (-7.5 * sin(LAT) * sin(LAT) * sin(LAT) + 1.5 * sin(LAT)) + h0 * (2.5 * sin(LAT) * sin(LAT) * sin(LAT) - 1.5 * sin(LAT))); //(30)
+			if (i > 72 && i <= 172 && h0 > 0.5)
+				DLT[i] = 2.0 * ((-(l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) + sqrtl(24.0 * PI / 5.0) * 0.002 / 3.0 + 0.0012 * cos(2.0 * LAT) - (l0 + 3.0 * lpl * sin(LAT) * sin(LAT) - 1.25 * lpl + 0.00061) * cos(2 * LAT) - 0.00064) * tan(LAT) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * sin(LAT)); //(21)
+			if (i > 72 && i <= 172 && h0 < 0.5)
+				DLT[i] = (3.0 * sqrtl(15.0) / 16.0) * ((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * (-5.0 * sin(LAT) * sin(LAT) + 1.0 + sin(LAT) * sin(LAT) * (5.0 * sin(LAT) * sin(LAT) - 1.0 - 10.0 * cos(LAT) * cos(LAT))) / cos(LAT) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * (5.0 * sin(LAT) * sin(LAT) - 1.0)); //(31)
+			if (i >= 173 && i <= 271 && h0 > 0.5)
+				DLT[i] = -4.0 * ((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) + 0.0024 * sin(LAT) * sin(LAT)) + 2.0 * (l0 + lpl + 0.0024) * sin(LAT) * sin(LAT) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT); //(22)
+			if (i >= 173 && i <= 271 && h0 < 0.5)
+				DLT[i] = (3.0 * sqrtl(3.0) / 2.0) * ((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * sin(LAT) * (-4.0 + 2.0 * sin(LAT) * sin(LAT) - cos(LAT) * cos(LAT)) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT) * sin(LAT)); //(32)
+			if (i > 271)
+				DLT[i] = 3.0 * (l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * (-3.0 + sin(LAT) * sin(LAT)) + (h0 + hpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * cos(LAT) * cos(LAT) * cos(LAT); //(33)
+			DLT[i] = fabs(DLT[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %f %c%c%c%c\n",num,fq1,fq2,h0, hpl, l0, lpl, aa,bb,cc,dd);
+		}
+
+		if (GG1 == '9' && i <= 274)
+		{
+			if (i >= 1 && i <= 72 && h0 > 0.5)
+				DLT[i] = 0.0; //(20)
+			if (i >= 1 && i <= 72 && h0 < 0.5)
+				DLT[i] = 0.0; //(30)
+			if (i > 72 && i <= 172 && h0 > 0.5)
+				DLT[i] = 2.0 * (-(1.5 * lpl + 2.0 * 0.0012) * sin(2.0 * LAT) * sin(LAT) - ((l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) - sqrtl(24.0 * PI / 5.0) * 0.002 / 3.0 - 0.0012 * cos(2.0 * LAT) + 0.00064) / cos(LAT) - (l0 + 3.0 * lpl * sin(LAT) * sin(LAT) - 1.25 * lpl + 0.00061) * cos(2.0 * LAT) / cos(LAT)); //(21)
+			if (i > 72 && i <= 172 && h0 < 0.5)
+				DLT[i] = (3.0 * sqrtl(15.0) / 16.0) * 10.0 * (l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * sin(2.0 * LAT); //(31)
+			if (i >= 173 && i <= 271 && h0 > 0.5)
+				DLT[i] = 2.0 * ((3.0 * lpl + 2.0 * 0.0024) * cos(LAT) * cos(LAT) * sin(LAT) - 2.0 * (l0 + lpl + 0.0024) * sin(LAT)); //(22)
+			if (i >= 173 && i <= 271 && h0 < 0.5)
+				DLT[i] = 3.0 * sqrtl(3.0) * (l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * 2.0 * cos(2.0 * LAT); //(32)
+			if (i > 271)
+				DLT[i] = 6.0 * (l0 + lpl * (1.5 * sin(LAT) * sin(LAT) - 0.5)) * sin(2.0 * LAT); //(33)
+			DLT[i] = fabs(DLT[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %c%c%c%c\n",num,FREQ1[i],FREQ2[i],koef, koef2, koef3, aa1[i],bb1[i],cc1[i],dd1[i]);
+			// fprintf(mst,"%d %f %f %f %f %f %f %c%c%c%c\n",num,fq1,fq2,h0, hpl, l0, lpl, aa,bb,cc,dd);
+		}
+
+		if (FREQ1[i] <= FREQ_FIN)
+		{
+			if (FREQ_FIN <= FREQ2[i] && FREQ_FIN > FREQ1[i])
+			{
+				FREQ_FIN = FREQ2[i];
+			}
+			if (FREQ_START < FREQ2[i] && FREQ_START >= FREQ1[i])
+			{
+				FREQ_START = FREQ1[i];
+			}
+			// if((FREQ1[i]<FREQ_FIN && FREQ1[i]>=FREQ_START) ||  (FREQ2[i]>FREQ_START && FREQ2[i]<FREQ_FIN)) p++;
+			// if(FREQ_FIN<=FREQ2[i] && FREQ_FIN>FREQ1[i]) {ppp++; goto ffff; } //обе внутри
+			// if(FREQ1[i]<=FREQ_START && FREQ2[i]>FREQ_START && FREQ2[i]<=FREQ_FIN) ppp++;    //левая выпадает или равна, правая внутри или равна правому краю
+			// if(FREQ2[i]>=FREQ_FIN && FREQ1[i]>=FREQ_START && FREQ1[i]<FREQ_FIN) ppp++;
+			// if(FREQ_FIN<=FREQ2[i] && FREQ_FIN>FREQ1[i]) {ppp++; goto ffff; }
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && GG1 == 'G')
+				ppp++;
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '2' || GG1 == '3' || GG1 == '4') && i <= 274)
+				ppp++;
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '7' || GG1 == '8' || GG1 == '9') && i <= 274)
+				ppp++;
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '5' || GG1 == '6') && i <= 274)
+				ppp++;
+		// if(FREQ_START<FREQ2[i] && FREQ_START>=FREQ1[i]) {ppp++; goto ffff;}
+		ffff:;
+		}
+
+		// fprintf(tst,"%d %.6f %.6f %.6f %c%c%c%c\n",num,fq1,fq2,koef,aa,bb,cc,dd);
+	}
+	// ppp=ppp-1;
+	// PRINTING
+	fprintf(tst, "\n");
+	fprintf(tst, "C***\n");
+	if (ppp >= 100)
+		fprintf(tst, "  %d\n", ppp);
+	if (ppp < 100 && ppp >= 10)
+		fprintf(tst, "   %d\n", ppp);
+	if (ppp < 10)
+		fprintf(tst, "    %d\n", ppp);
+	for (i = 1; i <= 276; i++)
+	{
+		// fprintf(tst,"TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c%c",FREQ1[i],FREQ2[i],DLT[i],aa1[i],bb1[i]); if(cc1[i]!='x') fprintf(tst,"%c",cc1[i]); if(dd1[i]!='x') fprintf(tst,"%c",dd1[i]); fprintf(tst,"\n");
+		// if(FREQ_START>=FREQ1[i] && FREQ_START<FREQ2[i]) fprintf(tst,"%d %.6f %.6f %.6f %c%c%c%c\n",i,FREQ_START,FREQ2[i],DLT[i],aa1[i],bb1[i],cc1[i],dd1[i]);
+		if (FREQ1[i] < FREQ_FIN)
+		{
+			// if(FREQ_FIN<FREQ2[i] && FREQ_FIN>FREQ1[i] & FREQ_START<FREQ2[i] && FREQ_START>FREQ1[i]) {fprintf(tst,"TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c%c",FREQ1[i],FREQ2[i],DLT[i],aa1[i],bb1[i]); if(cc1[i]!='x') fprintf(tst,"%c",cc1[i]); if(dd1[i]!='x') fprintf(tst,"%c",dd1[i]); fprintf(tst,"\n"); goto fff; }
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && GG1 == 'G')
+			{
+				fprintf(tst, "TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c", FREQ1[i], FREQ2[i], DLT[i], aa1[i]);
+				if (bb1[i] != 'x')
+					fprintf(tst, "%c", bb1[i]);
+				if (cc1[i] != 'x')
+					fprintf(tst, "%c", cc1[i]);
+				if (dd1[i] != 'x')
+					fprintf(tst, "%c", dd1[i]);
+				fprintf(tst, "\n");
+			}
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '2' || GG1 == '3' || GG1 == '4') && i <= 274)
+			{
+				fprintf(tst, "TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c", FREQ1[i], FREQ2[i], DLT[i], aa1[i]);
+				if (bb1[i] != 'x')
+					fprintf(tst, "%c", bb1[i]);
+				if (cc1[i] != 'x')
+					fprintf(tst, "%c", cc1[i]);
+				if (dd1[i] != 'x')
+					fprintf(tst, "%c", dd1[i]);
+				fprintf(tst, "\n");
+			}
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '5' || GG1 == '6') && i <= 274)
+			{
+				fprintf(tst, "TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c", FREQ1[i], FREQ2[i], DLT[i], aa1[i]);
+				if (bb1[i] != 'x')
+					fprintf(tst, "%c", bb1[i]);
+				if (cc1[i] != 'x')
+					fprintf(tst, "%c", cc1[i]);
+				if (dd1[i] != 'x')
+					fprintf(tst, "%c", dd1[i]);
+				fprintf(tst, "\n");
+			}
+			if (FREQ_START < FREQ2[i] && FREQ_START <= FREQ1[i] && (GG1 == '7' || GG1 == '8' || GG1 == '9') && i <= 274)
+			{
+				fprintf(tst, "TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c", FREQ1[i], FREQ2[i], DLT[i], aa1[i]);
+				if (bb1[i] != 'x')
+					fprintf(tst, "%c", bb1[i]);
+				if (cc1[i] != 'x')
+					fprintf(tst, "%c", cc1[i]);
+				if (dd1[i] != 'x')
+					fprintf(tst, "%c", dd1[i]);
+				fprintf(tst, "\n");
+			}
+			// if(FREQ_START<FREQ2[i] && FREQ_START>=FREQ1[i]) {fprintf(tst,"TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c%c",FREQ1[i],FREQ2[i],DLT[i],aa1[i],bb1[i]); if(cc1[i]!='x') fprintf(tst,"%c",cc1[i]); if(dd1[i]!='x') fprintf(tst,"%c",dd1[i]); fprintf(tst,"\n"); }
+			// if(FREQ_START<FREQ2[i] && FREQ_START>FREQ1[i]) {fprintf(tst,"TIDALPARAM=  %.6f  %.6f   %.5f    0.0000 %c%c",FREQ_START,FREQ2[i],DLT[i],aa1[i],bb1[i]); if(cc1[i]!='x') fprintf(tst,"%c",cc1[i]); if(dd1[i]!='x') fprintf(tst,"%c",dd1[i]); fprintf(tst,"\n");  }
+			// fff:;
+		}
+	}
+	fclose(kf);
+	fclose(tst);
+	return 0;
+}
+
+// int main()
+int main (int argc, char *argv[])
 {
 
         long double FUNCC, FUNCS, FUNCC_A, FUNCS_A, AMPL, AMPL_A, AMPL_SUM, FAZ, FAZ_A, FAZ_SUM, FAZG, CONST2;
@@ -46,6 +901,7 @@ int main()
         float dlambda1, STEP_MIN, N_DAYS, freq1, freq2, freqw, fq1, fq2, FREQ1[100], FREQ2[100], koef, b1, b2;
         int alt;
         char spp3[16], spp5[50], ocean_model[120], earth_model[120], parameters[200], punkt[120];
+        char fullpath[1000];
         char OL, RW, LD, aw, bw, cw, dw, aa, bb, cc, dd;
         int PREM, IASP, AK15, CSR3, CSR4, FES95, SWI80, FES2012, FES2014, NAO99b, POINT, GRID, LAT_DEP, ROWS_ROWS, nmb, wall[22], wnwn, sch, num;
         int w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, nwave, ww, DD, MM, YYYY, pnpn;
@@ -55,17 +911,23 @@ int main()
         FILE *kpc, *kps, *fp, *lp, *tp, *ltdep, *ltmod, *tst, *fw, *pini, *rezdat, *rezprn, *rezdat1, *rezprn1, *kf;
 
         // Для игр с путями
-        char PathName[PATH_MAX], IniPath[8192];
+        // char PathName[PATH_MAX], IniPath[8192];
 
-        getcwd(PathName, PATH_MAX); // Получим полный путь до директории с программой
-        printf("Current Path: %s\n", PathName);
+        // getcwd(PathName, PATH_MAX); // Получим полный путь до директории с программой
+        // printf("Current Path: %s\n", PathName);
         // Путь до ini файла
-        snprintf(IniPath, sizeof IniPath, "%s%s", PathName, "/ini.txt");
-        printf("Path to INI.txt: %s\n", IniPath);
+        // snprintf(IniPath, sizeof IniPath, "%s%s", PathName, "/ini.txt");
+        char* IniPath = argv[1];
+
+        printf("Path to ini.txt: %s\n", IniPath);
 
         // Путь к директории с данными (в будущем легко заменить на аргументы командной строки)
-        char DataPath[8192] = "../../data";
-        printf("%s\n", DataPath);
+
+        char* DataPath = argv[2];
+        printf("Path to Data: %s\n", DataPath);
+
+        char* OutPath = argv[3];
+        printf("Out for Data: %s\n", OutPath);
 
         // Проверка существования INI.TXT
         if (access(IniPath, 0) == -1)
@@ -89,13 +951,12 @@ int main()
         fscanf(lp, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
                &w1, &w2, &w3, &w4, &w5, &w6, &w7, &w8, &w9, &w10, &w11, &w12, &w13, &w14, &w15, &w16, &w17, &w18, &w19, &w20); // WAVES
 
-        printf("waves from INI.txt: %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+        printf("Waves from INI.txt: %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
                w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20); // WAVES
 
         fscanf(lp, "%c %c %c\n", &OL, &RW, &LD); // Чтение OCEAN_LOAD ROWS  LAT_DEP
         printf("Y/N for OCEAN_LOADS, ROWS, LAT_DET from INI.txt: %c %c %c\n", OL, RW, LD);
 
-        // Заменить на switch-case
         if (LD == 'Y')
                 LAT_DEP = 1;
         if (LD == 'N')
@@ -112,15 +973,13 @@ int main()
         }
 
         i = 0;
-        // Чтение названия станции из INI.TXT
+
         fgets(spp3, 16, lp);
-        printf("station name from INI.txt %s\n", spp3);
+        printf("Station name from ini.txt %s\n", spp3);
 
         stlen = strlen(spp3) - 1;
         printf("Length of station name: %d\n", stlen);
 
-        // Помещение не более 6 букв названия станции в массив в spp4. Если букв меньше - забивка ___.
-        //  Поменять на switch-case
         if (stlen < 5)
         {
                 for (i = 0; i < stlen; i++)
@@ -149,16 +1008,9 @@ int main()
                 spp4[5] = 'E';
         }
 
-        printf("6-char station name: %s\n", spp4);
-
-        // Чтение INI.TXT
-
-        // Чтение широты, долготы и высоты станции, проверка значений
-        // если не работает так, то разбить на отдельное считывание каждой величины
         fscanf(lp, "%Lf %Lf %d\n", &teta1, &lambda1, &alt);
-        printf("LAT LON ALT from INI.txt: %Lf %Lf %d\n", teta1, lambda1, alt);
+        printf("LAT LON ALT from ini.txt: %Lf %Lf %d\n", teta1, lambda1, alt);
 
-        // заменить на switch-case
         if (teta1 == 0.0)
                 teta1 = 0.0001;
         if (teta1 == 90.0)
@@ -186,14 +1038,12 @@ int main()
                 goto rg;
         }
 
-        // Чтение параметров - G(Т,Г) L(G) Dissip(Y,N) MASCOR(Y,N)
         fgets(parameters, 100, lp);
-        printf("Parameters of G(Т,Г) L(G) Dissip(Y,N) MASCOR(Y,N) from INI.txt: %s\n", parameters);
+        printf("Parameters of G(Т,Г) L(G) Dissip(Y,N) MASCOR(Y,N) from ini.txt: %s\n", parameters);
 
-        // Читаем инфу об океанической модели
         fgets(ocean_model, 100, lp);
-        printf("Ocean model from INI.txt %s\n", ocean_model);
-        // Обнулим значения флаговых переменных, чтобы там точно лежали нули, а не какая-то хуета
+        printf("Ocean model from ini.txt %s\n", ocean_model);
+
         CSR3 = 0;
         CSR4 = 0;
         NAO99b = 0;
@@ -202,9 +1052,6 @@ int main()
         FES2014 = 0;
         SWI80 = 0;
 
-        // Поменять этот говнокод на нормальный
-        // Сделать нормальное сравнение строки со строкой, а не это посимвольное нечто
-        // И сюда тоже сделать switch-case
         if (ocean_model[0] == 'C' && ocean_model[1] == 'S' && ocean_model[2] == 'R' && ocean_model[3] == '3')
         {
                 CSR3 = 1;
@@ -242,7 +1089,8 @@ int main()
                 SWI80 = 1;
                 n = 720;
         }
-        printf("bool status of CSR3, CSR4, NAO99b, FES95, FES2012, FES2014, SCW80: %d %d %d %d %d %d %d\n",
+
+        printf("Bool status of CSR3, CSR4, NAO99b, FES95, FES2012, FES2014, SCW80: %d %d %d %d %d %d %d\n",
                CSR3, CSR4, NAO99b, FES95, FES2012, FES2014, SWI80);
 
         if (CSR3 == 0 && FES95 == 0 && SWI80 == 0 && FES2012 == 0 && FES2014 == 0 && CSR4 == 0 && NAO99b == 0)
@@ -253,12 +1101,11 @@ int main()
         }
 
         fgets(earth_model, 100, lp);
-        // Обнулим значения флаговых переменных, чтобы там точно лежали нули, а не какая-то хуета
+
         PREM = 0;
         IASP = 0;
         AK15 = 0;
-        // Сделать нормальное сравнение строки со строкой, а не это посимвольное нечто
-        // И сюда тоже сделать switch-case
+
         if (earth_model[0] == 'P' && earth_model[1] == 'R')
                 PREM = 1;
         if (earth_model[0] == 'I' && earth_model[1] == 'A')
@@ -271,13 +1118,13 @@ int main()
                 getchar();
                 goto rg;
         }
-        printf("bool status of PREM, IASP, AK15: %d %d %d\n", PREM, IASP, AK15);
+        printf("Bool status of PREM, IASP, AK15: %d %d %d\n", PREM, IASP, AK15);
 
         fgets(punkt, 100, lp);
 
-        // Обнулим значения флаговых переменных, чтобы там точно лежали нули, а не какая-то хуета
         POINT = 0;
         GRID = 0;
+
         if (punkt[0] == 'P')
                 POINT = 1;
         if (punkt[0] == 'G')
@@ -367,24 +1214,21 @@ int main()
                         getchar();
                         goto rg;
                 }
-                // расширение заданного диапазона частот до границ интервалов групп волн
+
                 if (PREM == 1)
                 {
-                        strcat(DataPath, "/DELTA_LAT/PREM_koef.txt");
-                        kf = fopen(DataPath, "r");
-                        strrem(DataPath, "/DELTA_LAT/PREM_koef.txt");
+                        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/PREM_koef.txt");
+                        kf = fopen(fullpath, "r");
                 }
                 if (IASP == 1)
                 {
-                        strcat(DataPath, "/DELTA_LAT/IASP_koef.txt");
-                        kf = fopen(DataPath, "r");
-                        strrem(DataPath, "/DELTA_LAT/IASP_koef.txt");
+                        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/IASP_koef.txt");
+                        kf = fopen(fullpath, "r");
                 }
                 if (AK15 == 1)
                 {
-                        strcat(DataPath, "/DELTA_LAT/IASP_koef.txt");
-                        kf = fopen(DataPath, "r");
-                        strrem(DataPath, "/DELTA_LAT/IASP_koef.txt");
+                        sprintf(fullpath, "%s%s", DataPath, "/DELTA_LAT/IASP_koef.txt");
+                        kf = fopen(fullpath, "r");
                 }
 
                 /*
@@ -393,6 +1237,7 @@ int main()
                 Все переменные, что тут используются - кроме fq1 и fq2 - ненужные, но они тут есть просто для того, чтобы
                 корректно работало считывание данных из строк.
                 */
+
                 for (i = 1; i <= 62; i++)
                 {
                         if (i < 25)
@@ -404,13 +1249,15 @@ int main()
                         FREQ1[i] = fq1;
                         FREQ2[i] = fq2;
                 }
-                print_fl_array(FREQ1, 63);
-                printf("\n");
-                print_fl_array(FREQ2, 63);
+                // print_fl_array(FREQ1, 63);
+                // printf("\n");
+                // print_fl_array(FREQ2, 63);
+
                 /*
-        В целом в списках FREQ1 и FREQ2 нет необходимости, тк выполнить операцию, представленную ниже можно
-        сразу при чтении файла kf. Но в Си коде всё останется как есть. Эти изменения будут в python коде.
-        */
+                В целом в списках FREQ1 и FREQ2 нет необходимости, тк выполнить операцию, представленную ниже можно
+                сразу при чтении файла kf. Но в Си коде всё останется как есть. Эти изменения будут в python коде.
+                */
+
                 for (i = 1; i <= 62; i++)
                 {
                         if (FREQ1[i] < freq2)
@@ -422,10 +1269,16 @@ int main()
                         }
                 }
                 fclose(kf);
-                printf("%f %f\n", freq1, freq2);
-                // конец расширения диапазона частот
+                printf("freq1 and freq2: %f %f\n", freq1, freq2);
 
-                fw = fopen("DELTA_LAT/frequences.txt", "r");
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/frequences.txt");
+                fw = fopen(fullpath, "r");
+
+                if (fw == NULL) {
+                        perror("Error opening file");
+                        return 1;
+                }
+
                 pw = 0;
                 for (i = 1; i <= 20; i++)
                 {
@@ -481,6 +1334,7 @@ int main()
                 w18 = wall[18];
                 w19 = wall[19];
                 w20 = wall[20];
+                printf("Waves: ");
                 print_int_array(wall, 21);
                 if (pw > 0)
                 {
@@ -493,6 +1347,7 @@ int main()
 
         // Конец чтения INI.TXT
         nwave = w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8 + w9 + w10 + w11 + w12 + w13 + w14 + w15 + w16 + w17 + w18 + w19 + w20;
+        printf("Sum of wave: ");
         printf("%d \n", nwave);
         // Вот это бесконечное getchar(); goto rg; заменить на ф-ю выхода
         if (nwave == 0 && OL == 'Y')
@@ -502,7 +1357,8 @@ int main()
                 goto rg;
         }
         if (ROWS_ROWS == 1 && GRID != 1 && parameters[0] != 'T')
-                system("./delta.exe");
+                delta(IniPath, DataPath);
+                // system("/home/roman/gitrepo/atlantida/build/atlantida/delta.exe");
 
         // Проверка диапазона широты океанических моделей
         if ((SWI80 == 1 || CSR3 == 1) && (teta1 < -78 || LatStart < -78))
@@ -979,6 +1835,7 @@ int main()
         spp6[51] = 'g';
         spp6[52] = 'r';
         spp6[53] = 'w';
+        printf("Output file basename: ");
         print_char_array(spp6, 50);
 
         if (access(spp6, 0) != -1 && OL == 'Y')
@@ -998,10 +1855,17 @@ int main()
                 }
         }
 
-        if (OL == 'Y')
-                fp = fopen(spp6, "w");
-        if (OL == 'N')
-                goto rrrrr;
+        // if (OL == 'Y')
+
+        sprintf(fullpath, "%s%s", OutPath, spp6);
+        fp = fopen(fullpath, "w");
+        if (fp == NULL) {
+                perror("Error opening file");
+                return 1;
+        }
+
+        // if (OL == 'N')
+                // goto rrrrr;
 
         fprintf(fp, "ATLANTIDA_VER_3.1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ");
         fprintf(fp, "%s %s\n", __DATE__, __TIME__);
@@ -1234,7 +2098,8 @@ ppppp:;
         if (LAT_DEP == 1 && parameters[0] == 'G')
         {
                 // strcat(DataPath, "/DELTA_LAT/LAT.txt");
-                ltdep = fopen("DELTA_LAT/LAT.txt", "w");
+                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LAT.txt");
+                ltdep = fopen(fullpath, "w");
                 // strrem(DataPath, "/DELTA_LAT/LAT.txt");
                 fprintf(ltdep, "%.6Lf", teta1);
                 fclose(ltdep);
@@ -1249,6 +2114,7 @@ ppppp:;
         // CYCLE BY WAVES
         for (ii = 1; ii <= 20; ii++)
         {
+                printf("%d", ii);
                 ww = 0; // ww1;
                 if (CSR3 == 1)
                 {
@@ -1895,8 +2761,10 @@ ppppp:;
                         printf("FES2014");
                         if (w3 == 1 && ii == 3)
                         {
-                                kpc = fopen("FES2014/FES2014_K1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_K1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_K1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_K1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  K1       ");
@@ -1908,8 +2776,10 @@ ppppp:;
                         }
                         if (w6 == 1 && ii == 6)
                         {
-                                kpc = fopen("FES2014/FES2014_K2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_K2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_K2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_K2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  K2       ");
@@ -1921,8 +2791,10 @@ ppppp:;
                         }
                         if (w1 == 1 && ii == 1)
                         {
-                                kpc = fopen("FES2014/FES2014_M2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_M2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_M2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_M2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  M2       ");
@@ -1934,8 +2806,10 @@ ppppp:;
                         }
                         if (w7 == 1 && ii == 7)
                         {
-                                kpc = fopen("FES2014/FES2014_N2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_N2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_N2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_N2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  N2       ");
@@ -1947,8 +2821,10 @@ ppppp:;
                         }
                         if (w2 == 1 && ii == 2)
                         {
-                                kpc = fopen("FES2014/FES2014_O1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_O1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_O1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_O1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  O1       ");
@@ -1960,8 +2836,10 @@ ppppp:;
                         }
                         if (w4 == 1 && ii == 4)
                         {
-                                kpc = fopen("FES2014/FES2014_P1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_P1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_P1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_P1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  P1       ");
@@ -1973,8 +2851,10 @@ ppppp:;
                         }
                         if (w5 == 1 && ii == 5)
                         {
-                                kpc = fopen("FES2014/FES2014_Q1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_Q1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_Q1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_Q1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  Q1       ");
@@ -1986,8 +2866,10 @@ ppppp:;
                         }
                         if (w8 == 1 && ii == 8)
                         {
-                                kpc = fopen("FES2014/FES2014_S2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_S2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_S2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_S2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  S2       ");
@@ -1999,8 +2881,10 @@ ppppp:;
                         }
                         if (w11 == 1 && ii == 11)
                         {
-                                kpc = fopen("FES2014/FES2014_2N2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_2N2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_2N2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_2N2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, " 2N2       ");
@@ -2012,8 +2896,10 @@ ppppp:;
                         }
                         if (w9 == 1 && ii == 9)
                         {
-                                kpc = fopen("FES2014/FES2014_J1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_J1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_J1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_J1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  J1       ");
@@ -2025,8 +2911,10 @@ ppppp:;
                         }
                         if (w16 == 1 && ii == 16)
                         {
-                                kpc = fopen("FES2014/FES2014_L2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_L2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_L2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_L2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  L2       ");
@@ -2038,8 +2926,10 @@ ppppp:;
                         }
                         if (w18 == 1 && ii == 18)
                         {
-                                kpc = fopen("FES2014/FES2014_R2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_R2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_R2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_R2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  R2       ");
@@ -2051,8 +2941,10 @@ ppppp:;
                         }
                         if (w17 == 1 && ii == 17)
                         {
-                                kpc = fopen("FES2014/FES2014_S1_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_S1_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_S1_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_S1_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  S1       ");
@@ -2064,8 +2956,10 @@ ppppp:;
                         }
                         if (w15 == 1 && ii == 15)
                         {
-                                kpc = fopen("FES2014/FES2014_T2_CS_Pn1120.txt", "r");
-                                kps = fopen("FES2014/FES2014_T2_SS_Pn1120.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_T2_CS_Pn1120.txt");
+                                kpc = fopen(fullpath, "r");
+                                sprintf(fullpath, "%s%s", DataPath, "FES2014/FES2014_T2_SS_Pn1120.txt");
+                                kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
                                         fprintf(fp, "  T2       ");
@@ -2393,65 +3287,88 @@ ppppp:;
                 if (parameters[0] == 'G' && LAT_DEP != 1)
                 {
                         if (PREM == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_24h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_24h.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_12h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_12h.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && parameters[5] == 'N')
-                                tp = fopen("DELTAFACTR/PREM_1s.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_1s.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_24h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_24h.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_12h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_12h.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && parameters[5] == 'N')
-                                tp = fopen("DELTAFACTR/IASP91_1s.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_1s.txt");
+                                tp = fopen(fullpath, "r");
                         if (AK15 == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/AK135_24h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/AK135_24h.txt");
+                                tp = fopen(fullpath, "r");
                         if (AK15 == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/AK135_12h.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/AK135_12h.txt");
+                                tp = fopen(fullpath, "r");
                         // if(AK15==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/IASP91_1s.txt","r");
                 }
                 if (parameters[0] == '2')
                 {
                         if (PREM == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_24H_H.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_24H_H.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_12H_H.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_12H_H.txt");
+                                tp = fopen(fullpath, "r");
                         // if(PREM==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/PREM_1s.txt","r");
                         if (IASP == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_24H_H.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_24H_H.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_12H_H.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_12H_H.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && parameters[5] == 'N')
-                                tp = fopen("DELTAFACTR/IASP91_1S_H.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_1S_H.txt");
+                                tp = fopen(fullpath, "r");
                 }
                 if (parameters[0] == '3' || parameters[0] == '4')
                 {
                         if (PREM == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_24H_L.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_24H_L.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_12H_L.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_12H_L.txt");
+                                tp = fopen(fullpath, "r");
                         // if(PREM==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/PREM_1s.txt","r");
                         if (IASP == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_24H_L.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_24H_L.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_12H_L.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_12H_L.txt");
+                                tp = fopen(fullpath, "r");
                         // if(IASP==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/IASP91_1S_H.txt","r");
                 }
 
                 if (parameters[0] == 'T' || parameters[0] == '5' || parameters[0] == '6')
                 {
                         if (PREM == 1 && XONDE < 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_24h_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_24h_tay.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_12h_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_12h_tay.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && parameters[5] == 'N')
-                                tp = fopen("DELTAFACTR/PREM_1s_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_1s_tay.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE < 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_24h_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_24h_tay.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP91_12h_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_12h_tay.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && parameters[5] == 'N')
-                                tp = fopen("DELTAFACTR/IASP91_1s_tay.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP91_1s_tay.txt");
+                                tp = fopen(fullpath, "r");
                 }
 
                 if (parameters[0] == 'G' && LAT_DEP == 1)
@@ -2459,25 +3376,29 @@ ppppp:;
                         // strcat(DataPath, "/DELTA_LAT/MODEL.txt");
                         if (PREM == 1 && XONDE == 1.0)
                         {
-                                ltmod = fopen("DELTA_LAT/MODEL.txt", "w");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/MODEL.txt");
+                                ltmod = fopen(fullpath, "w");
                                 fprintf(ltmod, "2 2");
                                 fclose(ltmod);
                         }
                         if (PREM == 1 && XONDE == 2.0)
                         {
-                                ltmod = fopen("DELTA_LAT/MODEL.txt", "w");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/MODEL.txt");
+                                ltmod = fopen(fullpath, "w");
                                 fprintf(ltmod, "2 1");
                                 fclose(ltmod);
                         }
                         if (IASP == 1 && XONDE == 1.0)
                         {
-                                ltmod = fopen("DELTA_LAT/MODEL.txt", "w");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/MODEL.txt");
+                                ltmod = fopen(fullpath, "w");
                                 fprintf(ltmod, "1 2");
                                 fclose(ltmod);
                         }
                         if (IASP == 1 && XONDE == 2.0)
                         {
-                                ltmod = fopen("DELTA_LAT/MODEL.txt", "w");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/MODEL.txt");
+                                ltmod = fopen(fullpath, "w");
                                 fprintf(ltmod, "1 1");
                                 fclose(ltmod);
                         }
@@ -2487,14 +3408,18 @@ ppppp:;
                 if (parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                 {
                         if (PREM == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_24H_DF_DF1.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_24H_DF_DF1.txt");
+                                tp = fopen(fullpath, "r");
                         if (PREM == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/PREM_12H_DF_DF1.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/PREM_12H_DF_DF1.txt");
+                                tp = fopen(fullpath, "r");
                         // if(PREM==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/PREM_1s.txt","r");
                         if (IASP == 1 && XONDE == 1.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP_24H_DF_DF1.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP_24H_DF_DF1.txt");
+                                tp = fopen(fullpath, "r");
                         if (IASP == 1 && XONDE == 2.0 && parameters[5] == 'Y')
-                                tp = fopen("DELTAFACTR/IASP_12H_DF_DF1.txt", "r");
+                                sprintf(fullpath, "%s%s", DataPath, "DELTAFACTR/IASP_12H_DF_DF1.txt");
+                                tp = fopen(fullpath, "r");
                         // if(IASP==1 && parameters[5]=='N') tp=fopen("DELTAFACTR/IASP91_1S_H.txt","r");
                 }
 
@@ -2524,9 +3449,11 @@ ppppp:;
                 if (LAT_DEP == 1)
                 {
                         // fclose(tp);
-                        system("./DELTA_LAT.exe");
+                        // system("./delta_lat.exe");
+                        delta_lat(DataPath);
                         // strcat(DataPath, "/DELTA_LAT/DELTA.txt");
-                        tp = fopen("DELTA_LAT/DELTA.txt", "r");
+                        sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/DELTA.txt");
+                        tp = fopen(fullpath, "r");
                         // strrem(DataPath, "/DELTA_LAT/DELTA.txt");
                         for (i = 0; i <= n; i++)
                         {
@@ -4251,11 +5178,11 @@ ffg:;
         if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
         {
                 if (parameters[0] == 'G')
-                        system("./PROLET.exe");
+                        system("./prolet.exe");
                 if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
-                        system("./PROLET.exe");
+                        system("./prolet.exe");
                 if (parameters[0] == '5' || parameters[0] == '6')
-                        system("./PROLET.exe");
+                        system("./prolet.exe");
                 if (OL == 'N')
                 {
                         for (i = 0; i <= 27; i++)

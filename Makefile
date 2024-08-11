@@ -43,27 +43,17 @@ libwin_obj: $(SRC)/prolet/libwin/*
 prolet_obj: $(SRC)/prolet/prolet.f90
 	$(FC) $(FFLAGS) -c $(SRC)prolet/prolet.f90
 	
-# ======== Начало моих изменений ================================
-
-# Собираем основную программу atlantida_serv
 atlantida:	atlantida_serv delta_lat delta
 	rm -rf $(SRC)atlantida/*.$(OBJ)
 
 atlantida_serv:	$(SRC)atlantida/atlantida_serv.cpp
-	gcc -O0 -g -Wall -c $(SRC)atlantida/atlantida_serv.cpp -o $(BUILD)/atlantida/$(ATLANTIDA)
-#	gcc -masm=intel -g -Wall -c atlantida_serv.cpp -S
+	gcc -g $(SRC)atlantida/atlantida_serv.cpp -lm -o $(BUILD)atlantida/$(ATLANTIDA)
 
-# Собираем программу DELTA_LAT.exe
-delta_lat:	$(SRC)atlantida/DELTA_LAT.cpp
-	gcc -O0 -g -Wall -c $(SRC)atlantida/DELTA_LAT.cpp -o $(BUILD)atlantida/$(DELTA_LAT)
-#	gcc -masm=intel -g -Wall -c delta_lat.cpp -S
+delta_lat:	$(SRC)atlantida/delta_lat.cpp
+	gcc -g $(SRC)atlantida/delta_lat.cpp -lm -o $(BUILD)atlantida/$(DELTA_LAT)
 	
-#  Собираем программу delta.exe
 delta:	$(SRC)atlantida/delta.cpp
-	gcc -O0 -g -Wall -c $(SRC)atlantida/delta.cpp -o $(BUILD)atlantida/$(DELTA)
-#	gcc -masm=intel -g -Wall -c delta.cpp -S
-
-# ======== Конец моих изменений ================================
+	gcc -g $(SRC)atlantida/delta.cpp -lm -o $(BUILD)atlantida/$(DELTA)
 
 # mkdir:
 # 	mkdir -p $(BUILD)

@@ -23,7 +23,14 @@ int main()
 	long double N11, N22, G;
 	FILE *fp, *lp, *kf, *pr, *tst, *ir;
 
+	printf("delta.exe program ...\n");
+
 	tst = fopen("PROLET.GRW", "w");
+	if (tst == NULL) {
+		perror("Error opening file: ");
+	} else {
+		printf("File PROLET.GRW opened for writing\n");
+	};
 	// mst=fopen("/ATLANTIDA31/my_test.txt","w");
 	// Reading of INI.TXT
 	ir = fopen("ini.txt", "r");
