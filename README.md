@@ -1,14 +1,17 @@
-# projectAntares
+# pyAtlantida
 
-В разработке.
+Atlantida software for Python
 
-## Установка
+Desctiption for package
 
-Инструкции по установке появятся, как только будет сделана программа :)
+## Install
 
-## Использование
+For install use f2py numpy module
 
-Аналогично
+## Usage
 
-## Лицензия
-Перед сборкой - сожгите компьютер.
+For usage 
+
+## License
+
+Unknown
