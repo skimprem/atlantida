@@ -153,7 +153,7 @@ int delta(char IniPath[], char DataPath[])
         long double N11, N22, G;
         FILE *fp, *lp, *kf, *pr, *tst, *ir;
 
-        printf("delta.exe program ...\n");
+        printf("delta program ...\n");
 
         tst = fopen("PROLET.GRW", "w");
         if (tst == NULL)
@@ -1850,7 +1850,7 @@ int main(int argc, char *argv[])
         fp = fopen(fullpath, "w");
         if (fp == NULL)
         {
-                perror("Error opening file");
+                perror(fullpath);
                 return 1;
         }
 
@@ -5168,14 +5168,14 @@ ffg:;
         if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
         {
                 if (parameters[0] == 'G')
-                        // system("./prolet.exe --ini PROLET.INI --grw PROLET.GRW --common ../../data/common/");
-                        system("bash ./run.sh");
+                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("bash ./run.sh");
                 if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
-                        // system("./prolet.exe --ini PROLET.INI --grw PROLET.GRW --common ../../data/common/");
-                        system("bash ./run.sh");
+                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("bash ./run.sh");
                 if (parameters[0] == '5' || parameters[0] == '6')
-                        // system("./prolet.exe --ini PROLET.INI --grw PROLET.GRW --common ../../data/common/");
-                        system("bash ./run.sh");
+                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("bash ./run.sh");
                 if (OL == 'N')
                 {
                         for (i = 0; i <= 27; i++)
