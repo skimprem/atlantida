@@ -8,8 +8,8 @@
       "args": ["~/gitrepo/atlantida/build/INI.txt", "../data/", "~/gitrepo/atlantida/build/"],
       "stopAtEntry": false,
       "externalConsole": false,
-      "cwd": "/home/roman/gitrepo/atlantida/src/atlantida",
-      "program": "/home/roman/gitrepo/atlantida/build/atl.exe",
+      "cwd": "/home/roman/gitrepo/atlantida/src/",
+      "program": "/home/roman/gitrepo/atlantida/build/atlantida",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [
