@@ -5,11 +5,11 @@
       "name": "C/C++ Runner: Debug Session",
       "type": "cppdbg",
       "request": "launch",
-      "args": ["~/gitrepo/atlantida/build/atlantida/ini.txt", "../../data/", "~/gitrepo/atlantida/build/atlantida/"],
+      "args": ["~/gitrepo/atlantida/build/ini.txt", "../../data/", "~/gitrepo/atlantida/build/"],
       "stopAtEntry": false,
       "externalConsole": false,
       "cwd": "/home/roman/gitrepo/atlantida/src/atlantida",
-      "program": "/home/roman/gitrepo/atlantida/build/atlantida/atl.exe",
+      "program": "/home/roman/gitrepo/atlantida/build/atl.exe",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [
