@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import datetime as dt
-import prolet as prolet
+import prolet_module as prolet
 
 
 class Prolet(object):
@@ -12,7 +12,17 @@ class Prolet(object):
         object (_type_): _description_
     """
 
-    def proc(self, ini, grw, data):
+    def proc(self, filini,
+            filnam,
+            station_name,
+            latitude,
+            longitude,
+            height,
+            initim,
+            dlit,
+            step,
+            ocnout,
+            kod, grw, data):
 
         """_summary_
 
@@ -25,7 +35,17 @@ class Prolet(object):
             _type_: _description_
         """        
 
-        prolet.prolet(ini, grw, data)
+        prolet.routines.prolet(filini,
+            filnam,
+            station_name,
+            latitude,
+            longitude,
+            height,
+            initim,
+            dlit,
+            step,
+            ocnout,
+            kod, grw, data)
 
         return True
 

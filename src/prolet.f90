@@ -1,18 +1,91 @@
 ! program main
 !    implicit none
 !    character(1000) :: arg
-!    character(1000) :: ini_filename, grw_filename, common_files_path 
+!    character(1000) :: wave, ocean, seamer, messages
+!    character(1000) :: station
+!    character(1000) :: ini, grw_filename, common_files_path 
+!    character(1000), dimension(4) :: files
+!    character(1) :: ocnout
+!    integer(4), dimension(4) :: initim
+!    integer(4) :: year, month, day, unknown
+!    real(8) :: latitude, longitude, dlit, step
+!    real(4) :: height
 !    integer(4) :: i
+!    integer(1) :: code
    
 !    i = 0
 !    do while(i < command_argument_count())
 !       i = i + 1
 !       call get_command_argument(i, arg)
 !       select case(arg)
-!       case('--ini')                          ! path to INI
+!       case('--wave')
 !          i = i + 1
 !          call get_command_argument(i, arg)
-!          ini_filename = trim(adjustl(arg)) 
+!          wave = trim(adjustl(arg)) 
+!       case('--ini')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          ini = trim(adjustl(arg)) 
+!       case('--ocean')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          ocean = trim(adjustl(arg)) 
+!       case('--seamer')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          seamer = trim(adjustl(arg)) 
+!       case('--messages')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          messages = trim(adjustl(arg)) 
+!       case('--station')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          station = trim(adjustl(arg)) 
+!       case('--latitude')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) latitude
+!       case('--longitude')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) longitude
+!       case('--height')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) height
+!       case('--year')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) year
+!       case('--month')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) month
+!       case('--day')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) day
+!       case('--unknown')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) unknown
+!       case('--dlit')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) dlit
+!       case('--step')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) step
+!       case('--ocnout')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          ocnout = trim(adjustl(arg))
+!       case('--code')
+!          i = i + 1
+!          call get_command_argument(i, arg)
+!          read(arg, *) code
 !       case('--grw')                          ! path to *.grw
 !          i = i + 1                           !
 !          call get_command_argument(i, arg)   !
@@ -24,7 +97,16 @@
 !       end select
 !    end do
 
-!    call prolet(ini_filename, grw_filename, common_files_path)
+!    files(1) = wave
+!    files(2) = ocean
+!    files(3) = seamer
+!    files(4) = messages
+!    initim(1) = year
+!    initim(2) = month
+!    initim(3) = day
+!    initim(4) = unknown
+
+!    call prolet(ini, files, station, latitude, longitude, height, initim, dlit, step, ocnout, code, grw_filename, common_files_path)
 
 ! end program main
 
@@ -33,7 +115,21 @@ module inout
    integer(4), dimension(:, :), allocatable :: date_time
 end module inout
 
-subroutine prolet(ini_filename, grw_filename, common_files_path)
+module routines
+
+contains
+
+subroutine prolet(filini, filnam,&   !
+            station_name,&
+            latitude,&
+            longitude,&
+            height,&
+            initim,&
+            dlit,&
+            step,&
+            ocnout,&
+            kod,&
+            grw_filename, common_files_path)
 !            P R O L E T
 ! 2 - vertical shifts
 ! 3 - SN shifts
@@ -70,11 +166,16 @@ IMPLICIT NONE
 INTEGER(4) ::     MAXW,      MAXGR,     MAXOCN
 PARAMETER    (MAXW=1200, MAXGR=512, MAXOCN=15)
 
+real(8) :: latitude, longitude
+integer(4) :: initim(4)
+integer(4) :: istep
+integer(1) :: kod
+
 REAL(8) :: AMPLW1(MAXW),AMPLW(MAXW),FAZEW(MAXW),FREQW(MAXW),&
-BODYW(MAXW),AZIM=0.d0, GRAV, DC, SIROTA, DOLGOT,FAZSM(MAXW),&
+BODYW(MAXW),AZIM=0.d0, GRAV, DC,FAZSM(MAXW),&
 TIDEGR, TIDE, TIDEBODY, TIDEOCN,TIDEGRS,HSM(MAXW),HS(MAXW),&
 TM, JDINIT, JD, D1,GE,FAZS,SPI,PTN,TIDE1,FAZSMM(MAXW),&
-TIM0, GETTIM0, DLIT, STEP, TIM, TIMSTA, TOUT,&
+TIM0, DLIT, STEP, TIM, TIMSTA, TOUT,& !, GETTIM0
 DVAPI=6.283185307179586476925d0
 
 REAL(8), ALLOCATABLE, DIMENSION(:) :: AMPFACTOR,&                        ! Maxgr
@@ -118,7 +219,7 @@ CHARACTER(6), ALLOCATABLE, DIMENSION(:) :: NAMEGR,& ! Ngr
                                           NAMEWAV  ! Nwocn
 CHARACTER(8) ::   DENMES, CUNIT
 CHARACTER(9) ::   YYYYMMDD
-CHARACTER(12) ::  PUNKT
+CHARACTER(12) ::  station_name
 CHARACTER(48) ::  FILNAM(4)
 !                   1) INPUT Wave groups       3) OUTPUT for SEAMER
 !                   2) The same for OcLoadCor  4) OUTPUT Messages
@@ -126,12 +227,13 @@ CHARACTER(260) :: FULLPATH
 CHARACTER(21) ::  CMOMINIT, CMOM
 CHARACTER(30) ::  SAPKA
 LOGICAL(4) ::    OUTALL, ERROR
-character(1000) :: ini_filename, grw_filename, common_files_path 
+character(1000) :: grw_filename, common_files_path 
+character(1000) :: filini
 
 ! By default:
 ! DATA  FILNAM/'Ledovo.grw',  ' ',&
 ! &'RESULTS.dat', 'PROTOCOL.prn'/,&
-! &PUNKT/'Protvino'/, SIROTA/54.86667/, DOLGOT/37.2166/,&
+! &station_name/'Protvino'/, latitude/54.86667/, longitude/37.2166/,&
 ! &OCNOUT/'N'/, HEIGHT/120./,&
 ! &CMOMINIT/'2008 0601 0000'/, DLIT/31.d0/, STEP/60.d0/
 
@@ -142,17 +244,26 @@ CHART='T'
 MODEL='TAMU'
 BLANK4=' '
 CUNIT='nm/s**2'
-! FILINI='PROLET.INI'
 FULLPATH=' '
 SAPKA='Body+Ocean     BODY      Ocean'
 OUTALL=.TRUE.
 D1=2.63358352855
 GE=9.79828685
 CONDEF=42.140835
-CALL BEGIN (FILNAM,ini_filename,grw_filename,PUNKT,SIROTA,DOLGOT,HEIGHT,OCNOUT,&
-CMOMINIT,DLIT,STEP,NRES,MAXGR,NGR,MAXOCN,NWOCN,IYC,FULLPATH,LENPATH,MGRW,MOUT,LP,KODSM)
+CALL BEGIN (filini, FILNAM,&   !
+            station_name,&
+            latitude,&
+            longitude,&
+            HEIGHT,&
+            INITIM,&
+            DLIT,&
+            ISTEP,&
+            OCNOUT,&
+            KOD,&
+            grw_filename,&
+CMOMINIT,STEP,NRES,MAXGR,NGR,MAXOCN,NWOCN,IYC,FULLPATH,LENPATH,MGRW,MOUT,LP,KODSM)
 
-SPI=(SIROTA*DVAPI)/360.d0
+SPI=(latitude*DVAPI)/360.d0
 RSPI=6371000.D0*(1.D0+0.00335282*(0.333333333-SIN(SPI)*SIN(SPI)))
 GSPI=9.79828685*(1.D0+0.0053024*SIN(SPI)*SIN(SPI))
 ALLOCATE (AMPFACTOR(NGR),FAZSHIFT(NGR),N1(NGR),N2(NGR),&
@@ -168,7 +279,7 @@ CALL UTC2TDT (CMOMINIT(1:9),DTA0,YYYYMMDD,MUTC,LP, common_files_path)
 ! JDINIT - Julian date for initial epoch
 CALL CMOMJDAY (CMOMINIT,JDINIT,LP)
 ! Tidal force development from tidal potential development
-CALL ETPOTA (MODEL,SIROTA,DOLGOT,HEIGHT,GRAV,AZIM,IC,CMOMINIT,JDINIT,DTA0,&
+CALL ETPOTA (MODEL,latitude,longitude,HEIGHT,GRAV,AZIM,IC,CMOMINIT,JDINIT,DTA0,&
 MAXW,NW,AMPLW,FREQW,FAZEW,BODYW,CHARN,CUNIT,OUTALL,IUN4,IUN14,LP,AW,KODSM,DEGREE,rspi,gspi,common_files_path)
 SELECT CASE (KODSM)
 CASE(2:6)
@@ -372,7 +483,7 @@ IF (KODSM==0) THEN
       END DO
    END DO
 ELSE
-!*      SPI=(SIROTA*DVAPI)/360.d0
+!*      SPI=(latitude*DVAPI)/360.d0
 !*	rspi=6371000.d0*(1.d0+0.00335282*(0.333333333-sin(spi)*sin(spi)))
 !*	gspi=9.79828685*(1.d0+0.0053024*sin(spi)*sin(spi))
    DO  JG=1,NGR
@@ -784,7 +895,7 @@ CUNIT,MGRW,MOUT,LP,HSM,mp,ioss,mgr,AMPFACTOROC,FAZSHIFTOC,KODSM)
 IF (OCNOUT.EQ.'N')  WRITE (MOUT,"(/20X,'BODY')")
 IF (OCNOUT.EQ.'Y')  WRITE (MOUT,"(/A45)")  SAPKA
 WRITE (MOUT,"('C',44('*'))")
-WRITE (MOUT,"(A12,3X,3F10.3)")  PUNKT,R1
+WRITE (MOUT,"(A12,3X,3F10.3)")  station_name,R1
 WRITE (MOUT,"('77777777',12X,'0.000')")
 WRITE (LP,85)  CMOMINIT,JDINIT,DTA0
 85 FORMAT (/' START   ',A14/' JULIAN DATE',F15.4,' Correction to UTC',F9.2,' s'/)
@@ -880,7 +991,7 @@ DO
          WRITE (MOUT,"(A15,3(1X,F10.4))")  CMOM,TIDE
       END IF
    ELSE
-!*      SPI=(SIROTA*DVAPI)/360.d0
+!*      SPI=(latitude*DVAPI)/360.d0
 !*	rspi=6371000.d0*(1.d0+0.00335282*(1/3-sin(spi)*sin(spi)))
 !*	gspi=9.79828685*(1.d0+0.0053024*sin(spi)*sin(spi))
       DO  JG=1,NGR
@@ -1468,16 +1579,18 @@ DEALLOCATE (NAMEGR, N2, N1, FAZSHIFT, AMPFACTOR, STAT=IERR)
 
 end subroutine prolet
 
-SUBROUTINE BEGIN (FILNAM,&   !
-                  FILINI,&   !
+SUBROUTINE BEGIN (filini, FILNAM,&   !
+                  station_name,&
+                  latitude,&
+                  longitude,&
+                  HEIGHT,&
+                  INITIM,&
+                  DLIT,&
+                  ISTEP,&
+                  OCNOUT,&
+                  KOD,&
                   grw_filename,&
-                  PUNKT,&    !
-                  SIROTA,&   !
-                  DOLGOT,&   !
-                  HEIGHT,&   !
-                  OCNOUT,&   !
                   CMOMINIT,& !
-                  DLIT,&     !
                   STEP,&     !
                   NRES,&     !
                   MAXGR,&    !
@@ -1493,13 +1606,13 @@ SUBROUTINE BEGIN (FILNAM,&   !
                   KODSM)     !
    IMPLICIT NONE
 
-   INTERFACE
-      FUNCTION SUFFIX (FILNAM,SUFF)
-         CHARACTER(1000) :: SUFFIX
-         CHARACTER*(*) FILNAM
-         CHARACTER*(*) SUFF
-      END FUNCTION
-   END INTERFACE
+   ! INTERFACE
+   !    FUNCTION SUFFIX (FILNAM,SUFF)
+   !       CHARACTER(1000) :: SUFFIX
+   !       CHARACTER*(*) FILNAM
+   !       CHARACTER*(*) SUFF
+   !    END FUNCTION
+   ! END INTERFACE
 
    INTEGER(1), INTENT(OUT)     :: KODSM      !
    INTEGER(2), INTENT(OUT)     :: IYC        !
@@ -1512,15 +1625,14 @@ SUBROUTINE BEGIN (FILNAM,&   !
                                   MAXOCN,&   !
                                   NWOCN,&    !
                                   LENPATH    !
-   REAL(8), INTENT(OUT)        :: SIROTA,&   !
-                                  DOLGOT,&   !
+   REAL(8), INTENT(OUT)        :: latitude,&   !
+                                  longitude,&   !
                                   DLIT,&     !
                                   STEP       !
    REAL(4)                     :: HEIGHT     !
-   CHARACTER(*), INTENT(IN)    :: FILINI,&   !
-                                  grw_filename !
+   CHARACTER(*), INTENT(IN)    :: grw_filename !
    CHARACTER(*), dimension(4)  :: FILNAM     !
-   CHARACTER(*), INTENT(INOUT) :: PUNKT,&    !
+   CHARACTER(*), INTENT(INOUT) :: station_name,&    !
                                   CMOMINIT   !
    CHARACTER(*), INTENT(OUT)   :: FULLPATH,& !
                                   OCNOUT     !
@@ -1555,9 +1667,10 @@ SUBROUTINE BEGIN (FILNAM,&   !
                                       NAMES,&
                                       PARMS
    CHARACTER(70) ::                   LINE 
+   character(1000) :: filini
    CHARACTER(70), ALLOCATABLE, DIMENSION(:) :: ECHO
    LOGICAL(4)     :: EDITLI(12),&
-                     EXITLI,&
+                     ! EXITLI,&
                      ERROR
    DATA              EDITLI/12*.TRUE./
 25 FORMAT ( 4(A48/), A12, F12.5, F12.5, 1X, F6.0/I4, 3(1X,I2.2), 1X, F5.0, 1X, I5, A2, 1X, I1 )
@@ -1571,15 +1684,17 @@ SUBROUTINE BEGIN (FILNAM,&   !
    ONCEMORE = 'ERROR: Once more please'
    ZAGLAV   = 'COMPUTATION OF TIDAL "G" CORRECTION AS IN ETERNA'
    ! ALLOCATE(CHARACTER(LEN=70) :: LINE)
-   READ (CMOMINIT, "(I4,2(1X,2I2))") INITIM
+   ! READ (CMOMINIT, "(I4,2(1X,2I2))") INITIM
    EDITLI(10) = .FALSE.
    ISTEP = INT(STEP)
-   OPEN (KANAL, FILE = filini, ACTION = 'READ', STATUS = 'OLD')
-   DO I = 1, 4
-      READ (KANAL, '(a)') FILNAM(I)
-   END DO
-   READ (KANAL, *) PUNKT, SIROTA, DOLGOT, HEIGHT
-   READ (KANAL, *) INITIM, DLIT, ISTEP, OCNOUT, KOD
+
+   ! OPEN (KANAL, FILE = filini, ACTION = 'READ', STATUS = 'OLD')
+   ! DO I = 1, 4
+      ! READ (KANAL, '(a)') FILNAM(I)
+   ! END DO
+   ! READ (KANAL, *) station_name, latitude, longitude, HEIGHT
+   ! READ (KANAL, *) INITIM, DLIT, ISTEP, OCNOUT, KOD
+
    KODSM = KOD
    IF (INITIM(1) .LT. 100)  INITIM(1) = INITIM(1) + 2000 - INITIM(1) / 50 * 100
    ALLOCATE (ECHO(NECHO))
@@ -1639,9 +1754,9 @@ SUBROUTINE BEGIN (FILNAM,&   !
          CALL ABCHECK (OCNOUT, NAMES(65:80), L2, VALIDYN, LINE, ERROR)
          IF (.NOT. ERROR)  EXIT
       END DO
-      WRITE (ECHO(1), "('POINT',A36)")         PUNKT
-      WRITE (ECHO(2), "('Latitude',F29.5)")    SIROTA
-      WRITE (ECHO(3), "('Longitude',F28.5)")   DOLGOT
+      WRITE (ECHO(1), "('POINT',A36)")         station_name
+      WRITE (ECHO(2), "('Latitude',F29.5)")    latitude
+      WRITE (ECHO(3), "('Longitude',F28.5)")   longitude
       WRITE (ECHO(4), "('HEIGHT',F27.1,' m')") HEIGHT
       CALL TIMTILL (INITIM, DLIT, ITIM)
       WRITE (ECHO(5),&
@@ -1666,7 +1781,7 @@ SUBROUTINE BEGIN (FILNAM,&   !
 ! Results:
 !     VOPROS = 'OUTPUT: Tidal effect:'
 !     CALL OPFILE (MOUT,FILNAM(3),EXTDAT,VOPROS,FORMAF,WRI,L0,FULLPATH,LENPATH)
-   ARGUM = PUNKT
+   ARGUM = station_name
    CALL SMALET (L5,ARGUM(2:6))
    IF (ARGUM(2:2).EQ.' ')  ARGUM(2:2) = '_'
    IF (ARGUM(3:3).EQ.' ')  ARGUM(3:3) = '_'
@@ -1707,7 +1822,7 @@ SUBROUTINE BEGIN (FILNAM,&   !
    DEALLOCATE (ECHO, STAT = IERR)
    CLOSE (KANAL, STATUS = 'DELETE')
    CALL OPENFL (FILINI, WRI, FULLPATH, LENPATH, KANAL)
-   WRITE (KANAL, 25) FILNAM, PUNKT, SIROTA, DOLGOT, HEIGHT, INITIM, DLIT, ISTEP, OCNOUT, KOD
+   WRITE (KANAL, 25) FILNAM, station_name, latitude, longitude, HEIGHT, INITIM, DLIT, ISTEP, OCNOUT, KOD
    CLOSE (KANAL)
    IYC = 0
    ! CALL CLEADOWN (IYC)
@@ -3299,7 +3414,7 @@ CUNIT,OUTALL,LP,RSPI,GSPI)
    COA, SIA, COCOA, SISIA, SI2A, SICOA, DFAK, POISSON,&
    COP, SIP, COCOP, SICOP, SISIP, TAP, TATAP,rspi,gspi,&
    OM0, OMR, G(12), L(12), H(12), K(12), T(12),&
-   GRESON, LRESON, HRESON, KRESON, TRESON, PYTHAGOR,&
+   GRESON, LRESON, HRESON, KRESON, TRESON, & !PYTHAGOR,&
    C01=1.11803398874989d0,&         ! dsqrt(5.d0) /2.d0
    C11=0.726184377413891d0,&        ! 3.d0 * dsqrt(15.d0) /16.d0
    C22=2.59807621135332d0,&         ! 3.d0 * dsqrt(3.d0)  / 2.d0
@@ -4222,3 +4337,5 @@ FUNCTION SUFFIX (FILNAM,SUFF)
    SUFFIX = FILNAM(1:K)//SUFF(1:NP)//EXT
    RETURN
 END FUNCTION
+
+end module routines
