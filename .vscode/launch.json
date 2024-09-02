@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": ["~/gitrepo/atlantida/build/atlantida/ini.txt", "../../data/", "~/gitrepo/atlantida/build/atlantida/"],
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "cwd": "/home/roman/gitrepo/atlantida/src/atlantida",
+      "program": "/home/roman/gitrepo/atlantida/build/atlantida/atl.exe",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        },
+      ]
+    }
+  ]
+}
