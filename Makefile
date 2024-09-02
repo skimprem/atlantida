@@ -1,6 +1,6 @@
 NAME = prolet
 
-ATLANTIDA = atl.exe
+ATLANTIDA = atlantida
 
 #ifeq ($(OS),Windows_NT)
 #	FC = ifort
@@ -25,9 +25,9 @@ prolet: $(SRC)prolet.f90
 	$(FC) $(FFLAGS) -c $(SRC)main.f90
 	$(FC) $(FFLAGS) *.$(OBJ) -o $(BUILD)$(EXE)
 
-atlantida:	$(SRC)atlantida/atlantida_serv.cpp
-	gcc -g $(SRC)atlantida/atlantida_serv.cpp -lm -o $(BUILD)$(ATLANTIDA)
-	rm -rf $(SRC)atlantida/*.$(OBJ)
+atlantida:	$(SRC)atlantida.cpp
+	gcc -g $(SRC)atlantida.cpp -lm -o $(BUILD)$(ATLANTIDA)
+	rm -rf $(SRC)*.$(OBJ)
 
 # mkdir:
 # 	mkdir -p $(BUILD)

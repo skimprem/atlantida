@@ -5,7 +5,7 @@
       "name": "C/C++ Runner: Debug Session",
       "type": "cppdbg",
       "request": "launch",
-      "args": ["~/gitrepo/atlantida/build/ini.txt", "../../data/", "~/gitrepo/atlantida/build/"],
+      "args": ["~/gitrepo/atlantida/build/INI.txt", "../data/", "~/gitrepo/atlantida/build/"],
       "stopAtEntry": false,
       "externalConsole": false,
       "cwd": "/home/roman/gitrepo/atlantida/src/atlantida",
