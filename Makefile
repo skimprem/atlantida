@@ -22,6 +22,7 @@ all: prolet  atlantida
 
 prolet: $(SRC)prolet.f90 
 	$(FC) $(FFLAGS) -c $(SRC)prolet.f90
+	$(FC) $(FFLAGS) -c $(SRC)main.f90
 	$(FC) $(FFLAGS) *.$(OBJ) -o $(BUILD)$(EXE)
 
 atlantida:	$(SRC)atlantida/atlantida_serv.cpp
