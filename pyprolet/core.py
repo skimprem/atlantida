@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import datetime as dt
-import prolet_module as prolet
+import pyprolet.mprolet as mprolet
 
 
 class Prolet(object):
@@ -35,7 +35,7 @@ class Prolet(object):
             _type_: _description_
         """        
 
-        prolet.routines.prolet(filini,
+        mprolet.routines.prolet(filini,
             filnam,
             station_name,
             latitude,
@@ -58,7 +58,7 @@ class Prolet(object):
         """        
 
         date_time = pd.DataFrame(
-            prolet.inout.date_time,
+            mprolet.inout.date_time,
             columns=[
                 'year',
                 'month',
@@ -70,7 +70,7 @@ class Prolet(object):
         )
 
         data = pd.DataFrame(
-            prolet.inout.prdata,
+            mprolet.inout.prdata,
             columns=[
                 'tide',
                 'tide+body',
