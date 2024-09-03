@@ -1960,19 +1960,18 @@ int main(int argc, char *argv[])
         if (AK15 == 1)
                 fprintf(fp, "<------ Input LOADING DELTAFACTORS: DELTAFACTR/...\n");
         fprintf(fp, "\n");
-        // ВОТ ТУТ ОСТАНОВИЛСЯ 23.05.2022,
         if (GRID == 1)
                 goto gg;
 
 rrrrr:;
-        // Создание PROLET.INI
+        //  PROLET.INI
         if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
         {
                 pini = fopen("PROLET.INI", "w");
                 fprintf(pini, "PROLET.GRW\n");
                 fprintf(pini, "\n");
-                fprintf(pini, "Murma_080601.dat\n");
-                fprintf(pini, "Murma_080601.prn\n");
+                fprintf(pini, "\n");
+                fprintf(pini, "\n");
                 for (i = 0; i <= stlen - 1; i++)
                 {
                         if (i <= 11)
@@ -5168,14 +5167,17 @@ ffg:;
         if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
         {
                 if (parameters[0] == 'G')
-                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
                         // system("bash ./run.sh");
+                        return 1;
                 if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
-                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
                         // system("bash ./run.sh");
+                        return 1;
                 if (parameters[0] == '5' || parameters[0] == '6')
-                        system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
+                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
                         // system("bash ./run.sh");
+                        return 1;
                 if (OL == 'N')
                 {
                         for (i = 0; i <= 27; i++)
