@@ -1,3 +1,4 @@
+from os import path
 import numpy as np
 import pandas as pd
 import datetime as dt
@@ -12,17 +13,20 @@ class Prolet(object):
         object (_type_): _description_
     """
 
-    def proc(self, filini,
-            filnam,
-            station_name,
-            latitude,
-            longitude,
-            height,
-            initim,
-            dlit,
-            step,
-            ocnout,
-            kod, grw, data):
+    def proc(
+        self,
+        filini,
+        filnam,
+        station_name,
+        latitude,
+        longitude,
+        height,
+        initim,
+        dlit,
+        step,
+        ocnout,
+        kod,
+        grw):
 
         """_summary_
 
@@ -35,7 +39,10 @@ class Prolet(object):
             _type_: _description_
         """        
 
-        mprolet.routines.prolet(filini,
+        data = path.join('data', 'common')
+
+        mprolet.routines.prolet(
+            filini,
             filnam,
             station_name,
             latitude,
@@ -45,7 +52,10 @@ class Prolet(object):
             dlit,
             step,
             ocnout,
-            kod, grw, data)
+            kod,
+            grw,
+            data
+        )
 
         return True
 

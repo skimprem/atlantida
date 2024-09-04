@@ -21,7 +21,7 @@ all: prolet  atlantida
 	rm -rf *.$(OBJ) *.mod
 
 prolet: $(SRC)prolet.f90 
-	$(FC) $(FFLAGS) -c $(SRC)prolet.f90
+	$(FC) $(FFLAGS) -c $(SRC)mprolet.f90
 	$(FC) $(FFLAGS) -c $(SRC)main.f90
 	$(FC) $(FFLAGS) *.$(OBJ) -o $(BUILD)$(EXE)
 

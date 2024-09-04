@@ -1,4 +1,4 @@
-project('prolet', 'c',
+project('mprolet', 'c',
   version : '0.1',
   license: 'BSD-3',
   meson_version: '>=0.64.0',
@@ -74,7 +74,7 @@ py.install_sources(
 )
 
 install_subdir(
-    'pyprolet' / 'common',
+    'pyprolet' / 'data',
     install_dir: py.get_install_dir() / 'pyprolet',
     strip_directory : false
 )
