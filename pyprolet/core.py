@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import datetime as dt
-import pyprolet.mprolet as mprolet
+import mprolet as mprolet
 
 
 class Prolet(object):
