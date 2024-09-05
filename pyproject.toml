@@ -3,7 +3,7 @@ build-backend = 'mesonpy'
 requires = ['meson-python', 'numpy', 'pandas', 'requests', 'setuptools']
 
 [project]
-name = 'prolet'
+name = 'mprolet'
 dynamic = ['version']
 dependencies = [
   'numpy',

@@ -13,14 +13,14 @@ ATLANTIDA = atlantida
 #endif
 
 SRC = ./src/
-BUILD = ./build/
+BUILD = ./test/
 FFLAGS = #-fdollar-ok -fbounds-check #-std=f2003
 
 
 all: prolet  atlantida
 	rm -rf *.$(OBJ) *.mod
 
-prolet: $(SRC)prolet.f90 
+prolet: $(SRC)mprolet.f90 
 	$(FC) $(FFLAGS) -c $(SRC)mprolet.f90
 	$(FC) $(FFLAGS) -c $(SRC)main.f90
 	$(FC) $(FFLAGS) *.$(OBJ) -o $(BUILD)$(EXE)

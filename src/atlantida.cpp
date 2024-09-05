@@ -135,23 +135,22 @@ int delta_lat(char DataPath[]) {
     return 0;
 }
 
-
-int delta(char IniPath[], char DataPath[])
+int delta(char IniPath[], char DataPath[], float LAT, float LONG, float ALT, int LAT_DEP, char GG1, char lit, float FREQ_START, float FREQ_FIN)
 {
         // int system(const char *);
-        char t, aa, bb, cc, dd, spp2[120], OL, ROWS, LD, lit, GG1;
+        char t, aa, bb, cc, dd;
         char fullpath[1000];
         int N, i, j, kol, k, kk, kkk, q, p, NN, ss, ttt, num, ppp;
-        float fq1, fq2, koef, koef2, koef3, FREQ_START, FREQ_FIN, LAT, LONG, ALT, h0, hpl, l0, lpl;
+        float fq1, fq2, koef, koef2, koef3, h0, hpl, l0, lpl;
         long double TETA, STEP_TETA;
-        int PREM, IASP, AK15, LAT_DEP; // кошарота; Шаг; Количество широт
+        int PREM, IASP, AK15; // кошарота; Шаг; Количество широт
         long double p2, PSI, ga, delta, delta3, delta4, eps, deps;
         long double aaa, bbb, ccc, epsmantle;
         long double T, R, KF1, KF2, KF3, KF4, KF5, KF6, KF7, KF8, KF9, KF10, KF11, KF12, KF13, KF14, KF15, G1, RC, NU, ROC, VSTR;
         long double GM_NORM, RM_NORM, D, F, W, AA, K, S, BB;
         long double DETA, DELTAH, HNORM, H, DELTAT, DELTAR, TNORM, RNORM, K1, L, KB, LB;
         long double N11, N22, G;
-        FILE *fp, *lp, *kf, *pr, *tst, *ir;
+        FILE *fp, *lp, *kf, *pr, *tst;
 
         printf("delta program ...\n");
 
@@ -164,42 +163,22 @@ int delta(char IniPath[], char DataPath[])
         {
                 printf("File PROLET.GRW opened for writing\n");
         };
-        // mst=fopen("/ATLANTIDA31/my_test.txt","w");
-        // Reading of INI.TXT
-        ir = fopen(IniPath, "r");
-        fgets(spp2, 100, ir);
-        fscanf(ir, "%c %c %c\n", &OL, &ROWS, &LD);
-        if (LD == 'Y')
-                LAT_DEP = 1;
-        if (LD == 'N')
-                LAT_DEP = 0;
-
-        fgets(spp2, 100, ir);
-        fscanf(ir, "%f %f %f\n", &LAT, &LONG, &ALT);
 
         if (LAT >= 0)
                 TETA = (90.0 - LAT) * PI / 180.0;
         if (LAT < 0)
                 TETA = (90.0 + LAT) * PI / 180.0;
         LAT = LAT * PI / 180.0;
+
         // fprintf(tst,"%.5Lf\n",TETA*180.0/PI);
         // if(LAT_DEP==0)  TETA=45.0*PI/180.0;
-        // fgets(spp2,100,ir);
-        fscanf(ir, "%c", &GG1);
-        fgets(spp2, 100, ir);
-        fgets(spp2, 100, ir);
-        fscanf(ir, "%c", &lit);
-        fgets(spp2, 100, ir);
+
         if (lit == 'P')
                 PREM = 1;
         if (lit == 'I')
                 IASP = 1;
         if (lit == 'A')
                 AK15 = 1;
-        fgets(spp2, 100, ir);
-        fgets(spp2, 100, ir);
-        fgets(spp2, 100, ir);
-        fscanf(ir, "%f %f", &FREQ_START, &FREQ_FIN);
 
         if (PREM == 1 && GG1 == 'G')
         {
@@ -876,8 +855,7 @@ int delta(char IniPath[], char DataPath[])
         return 0;
 }
 
-// int main()
-int main(int argc, char *argv[])
+int core(char IniPath[], char DataPath[], char OutPath[], char Station[], long double latitude, long double longitude, int alt)
 {
 
         long double FUNCC, FUNCS, FUNCC_A, FUNCS_A, AMPL, AMPL_A, AMPL_SUM, FAZ, FAZ_A, FAZ_SUM, FAZG, CONST2;
@@ -885,10 +863,9 @@ int main(int argc, char *argv[])
         long double AMPL_SN, AMPL_EW, FAZ_SN, FAZ_EW, FAZ_A_SN, FAZ_A_EW;
         long double FUNCC_SN, FUNCS_SN, FUNCC_A_SN, FUNCS_A_SN, FUNCC_EW, FUNCS_EW, FUNCC_A_EW, FUNCS_A_EW, AMPL_A_SN, AMPL_A_EW, AMPL_SUM_SN, AMPL_SUM_EW, FAZ_SUM_SN, FAZ_SUM_EW;
         long double st, st1, GELMERT, st2; // p - P(n+1) & P(n); b - P(n-1);
-        long double teta1, lambda1, dteta1, t, p, teta, lambda, stept, stepl, annc, anns, bnnc, bnns, factr, factr1, nnnn, XONDE, dbl = 1.0, LongStart, LongFin, LatStart, LatFin;
-        float dlambda1, STEP_MIN, N_DAYS, freq1, freq2, freqw, fq1, fq2, FREQ1[100], FREQ2[100], koef, b1, b2;
-        int alt;
-        char spp3[16], spp5[50], ocean_model[120], earth_model[120], parameters[200], punkt[120];
+        long double dlatitude, t, p, teta, lambda, stept, stepl, annc, anns, bnnc, bnns, factr, factr1, nnnn, XONDE, dbl = 1.0, LongStart, LongFin, LatStart, LatFin;
+        float dlongitude, STEP_MIN, N_DAYS, freq1, freq2, freqw, fq1, fq2, FREQ1[100], FREQ2[100], koef, b1, b2;
+        char spp5[50], ocean_model[120], earth_model[120], parameters[200], punkt[120];
         char fullpath[1000];
         char OL, RW, LD, aw, bw, cw, dw, aa, bb, cc, dd;
         int PREM, IASP, AK15, CSR3, CSR4, FES95, SWI80, FES2012, FES2014, NAO99b, POINT, GRID, LAT_DEP, ROWS_ROWS, nmb, wall[22], wnwn, sch, num;
@@ -897,25 +874,6 @@ int main(int argc, char *argv[])
         int i, ii, l, j, ppp, stch1, pw;
         int k, k1, s1, s2, s3, nn, stlen;
         FILE *kpc, *kps, *fp, *lp, *tp, *ltdep, *ltmod, *tst, *fw, *pini, *rezdat, *rezprn, *rezdat1, *rezprn1, *kf;
-
-        // Для игр с путями
-        // char PathName[PATH_MAX], IniPath[8192];
-
-        // getcwd(PathName, PATH_MAX); // Получим полный путь до директории с программой
-        // printf("Current Path: %s\n", PathName);
-        // Путь до ini файла
-        // snprintf(IniPath, sizeof IniPath, "%s%s", PathName, "/ini.txt");
-        char *IniPath = argv[1];
-
-        printf("Path to ini.txt: %s\n", IniPath);
-
-        // Путь к директории с данными (в будущем легко заменить на аргументы командной строки)
-
-        char *DataPath = argv[2];
-        printf("Path to Data: %s\n", DataPath);
-
-        char *OutPath = argv[3];
-        printf("Out for Data: %s\n", OutPath);
 
         // Проверка существования INI.TXT
         if (access(IniPath, 0) == -1)
@@ -939,11 +897,13 @@ int main(int argc, char *argv[])
         fscanf(lp, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
                &w1, &w2, &w3, &w4, &w5, &w6, &w7, &w8, &w9, &w10, &w11, &w12, &w13, &w14, &w15, &w16, &w17, &w18, &w19, &w20); // WAVES
 
-        printf("Waves from INI.txt: %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+        printf("Waves: %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
                w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20); // WAVES
 
         fscanf(lp, "%c %c %c\n", &OL, &RW, &LD); // Чтение OCEAN_LOAD ROWS  LAT_DEP
-        printf("Y/N for OCEAN_LOADS, ROWS, LAT_DET from INI.txt: %c %c %c\n", OL, RW, LD);
+        printf("Ocean_loads: %c\n", OL);
+        printf("Rows: %c\n", RW);
+        printf("Lat_det: %c\n", LD);
 
         if (LD == 'Y')
                 LAT_DEP = 1;
@@ -962,28 +922,27 @@ int main(int argc, char *argv[])
 
         i = 0;
 
-        fgets(spp3, 16, lp);
-        printf("Station name from ini.txt %s\n", spp3);
+        printf("Station name: %s\n", Station);
 
-        stlen = strlen(spp3) - 1;
-        printf("Length of station name: %d\n", stlen);
+        stlen = strlen(Station) - 1;
+        // printf("Length of station name: %d\n", stlen);
 
         if (stlen < 5)
         {
                 for (i = 0; i < stlen; i++)
-                        spp4[i] = spp3[i];
+                        spp4[i] = Station[i];
                 for (i = stlen; i <= 5; i++)
                         spp4[i] = '_';
         }
         if (stlen > 5)
         {
                 for (i = 0; i <= 5; i++)
-                        spp4[i] = spp3[i];
+                        spp4[i] = Station[i];
         }
         if (stlen == 5)
         {
                 for (i = 0; i <= 4; i++)
-                        spp4[i] = spp3[i];
+                        spp4[i] = Station[i];
                 spp4[i] = '_';
         }
         if (stlen <= 0)
@@ -996,24 +955,26 @@ int main(int argc, char *argv[])
                 spp4[5] = 'E';
         }
 
-        fscanf(lp, "%Lf %Lf %d\n", &teta1, &lambda1, &alt);
-        printf("LAT LON ALT from ini.txt: %Lf %Lf %d\n", teta1, lambda1, alt);
+        // fscanf(lp, "%Lf %Lf %d\n", &latitude, &longitude, &alt);
+        printf("Latitude: %Lf\n", latitude);
+        printf("Longitude: %Lf\n", longitude);
+        printf("Altitude: %d\n", alt);
 
-        if (teta1 == 0.0)
-                teta1 = 0.0001;
-        if (teta1 == 90.0)
-                teta1 = 89.9999;
-        if (teta1 == -90.0)
-                teta1 = -89.9999;
+        if (latitude == 0.0)
+                latitude = 0.0001;
+        if (latitude == 90.0)
+                latitude = 89.9999;
+        if (latitude == -90.0)
+                latitude = -89.9999;
 
-        if (lambda1 > 180.0 || lambda1 < -180.0)
+        if (longitude > 180.0 || longitude < -180.0)
         {
                 printf("LONGITUDE is not valid! Program terminated..Press ENTER to continue.\n");
                 getchar();
                 goto rg;
         }
 
-        if (teta1 > 90.0 || teta1 < -90.0)
+        if (latitude > 90.0 || latitude < -90.0)
         {
                 printf("LATITUDE is not valid! Program terminated..Press ENTER to continue.\n");
                 getchar();
@@ -1027,10 +988,10 @@ int main(int argc, char *argv[])
         }
 
         fgets(parameters, 100, lp);
-        printf("Parameters of G(Т,Г) L(G) Dissip(Y,N) MASCOR(Y,N) from ini.txt: %s\n", parameters);
+        printf("Parameters of G(Т,Г) L(G) Dissip(Y,N) MASCOR(Y,N): %s\n", parameters);
 
         fgets(ocean_model, 100, lp);
-        printf("Ocean model from ini.txt %s\n", ocean_model);
+        printf("Ocean model: %s\n", ocean_model);
 
         CSR3 = 0;
         CSR4 = 0;
@@ -1346,25 +1307,25 @@ int main(int argc, char *argv[])
                 goto rg;
         }
         if (ROWS_ROWS == 1 && GRID != 1 && parameters[0] != 'T')
-                delta(IniPath, DataPath);
+                delta(IniPath, DataPath, latitude, longitude, alt, LAT_DEP, parameters[0], earth_model[0], freq1, freq2);
         // system("/home/roman/gitrepo/atlantida/build/atlantida/delta.exe");
 
         // Проверка диапазона широты океанических моделей
-        if ((SWI80 == 1 || CSR3 == 1) && (teta1 < -78 || LatStart < -78))
+        if ((SWI80 == 1 || CSR3 == 1) && (latitude < -78 || LatStart < -78))
         {
                 printf("Latitude for this model must be >= -78 deg.\n");
                 printf("Press ENTER for exit");
                 getchar();
                 goto rg;
         }
-        if (FES95 == 1 && (teta1 < -85 || LatStart < -85))
+        if (FES95 == 1 && (latitude < -85 || LatStart < -85))
         {
                 printf("Latitude for this model must be >= -85 deg.\n");
                 printf("Press ENTER for exit");
                 getchar();
                 goto rg;
         }
-        if (NAO99b == 1 && ((teta1 < -89.75 || LatStart < -89.75) || (teta1 > 89.75 || LatFin > 89.75)))
+        if (NAO99b == 1 && ((latitude < -89.75 || LatStart < -89.75) || (latitude > 89.75 || LatFin > 89.75)))
         {
                 printf("Latitude for this model must be from -89.75 to 89.75 deg.\n");
                 printf("Press ENTER for exit");
@@ -1572,260 +1533,6 @@ int main(int argc, char *argv[])
                 goto rg;
         }
         CONST2 = 1.0;
-        // модели в название файла
-        if (CSR3 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'C';
-                spp4[8] = 'S';
-                spp4[9] = 'R';
-                spp4[10] = '3';
-                spp4[11] = '0';
-        }
-        if (CSR4 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'C';
-                spp4[8] = 'S';
-                spp4[9] = 'R';
-                spp4[10] = '4';
-                spp4[11] = '0';
-        }
-        if (NAO99b == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'N';
-                spp4[8] = 'A';
-                spp4[9] = 'O';
-                spp4[10] = 'b';
-                spp4[11] = '_';
-        }
-        if (FES2012 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'F';
-                spp4[8] = 'E';
-                spp4[9] = 'S';
-                spp4[10] = '1';
-                spp4[11] = '2';
-        }
-        if (FES2014 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'F';
-                spp4[8] = 'E';
-                spp4[9] = 'S';
-                spp4[10] = '1';
-                spp4[11] = '4';
-        }
-        if (FES95 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'F';
-                spp4[8] = 'E';
-                spp4[9] = 'S';
-                spp4[10] = '9';
-                spp4[11] = '5';
-        }
-        if (SWI80 == 1)
-        {
-                spp4[6] = '_';
-                spp4[7] = 'S';
-                spp4[8] = 'C';
-                spp4[9] = 'W';
-                spp4[10] = '8';
-                spp4[11] = '0';
-        }
-        if (PREM == 1)
-        {
-                spp4[12] = '_';
-                spp4[13] = 'P';
-                spp4[14] = 'R';
-                spp4[15] = 'E';
-                spp4[16] = 'M';
-        }
-        if (IASP == 1)
-        {
-                spp4[12] = '_';
-                spp4[13] = 'I';
-                spp4[14] = 'A';
-                spp4[15] = 'S';
-                spp4[16] = 'P';
-        }
-        if (AK15 == 1)
-        {
-                spp4[12] = '_';
-                spp4[13] = 'A';
-                spp4[14] = 'K';
-                spp4[15] = '1';
-                spp4[16] = '5';
-        }
-        // фаза в название файла
-        if (parameters[2] == 'L')
-        {
-                spp4[17] = '_';
-                spp4[18] = 'L';
-        }
-        if (parameters[2] == 'G')
-        {
-                spp4[17] = '_';
-                spp4[18] = 'G';
-        }
-        // диссипация в название файла
-        if (parameters[5] == 'Y')
-        {
-                spp4[19] = '_';
-                spp4[20] = 'D';
-                spp4[21] = 'Y';
-        }
-        if (parameters[5] == 'N')
-        {
-                spp4[19] = '_';
-                spp4[20] = 'D';
-                spp4[21] = 'N';
-        }
-        // массовая коррекция в название файла
-        if (parameters[8] == 'Y')
-        {
-                spp4[22] = '_';
-                spp4[23] = 'M';
-                spp4[24] = 'Y';
-        }
-        if (parameters[8] == 'N')
-        {
-                spp4[22] = '_';
-                spp4[23] = 'M';
-                spp4[24] = 'N';
-        }
-        spp4[25] = '_';
-        spp4[26] = 'L';
-        spp4[27] = 'A';
-        spp4[28] = 'T';
-        print_char_array(spp4, 29);
-
-        // Назначение директории для файлов результата
-        //  Лупа и Пупа
-        for (i = 0; i <= 28; i++)
-                spp5[i] = spp4[i];
-        spp4[0] = 'R';
-        spp4[1] = 'E';
-        spp4[2] = 'S';
-        spp4[3] = 'U';
-        spp4[4] = 'L';
-        spp4[5] = 'T';
-        spp4[6] = 'S';
-        spp4[7] = '/';
-        ppp = 0;
-        for (i = 8; i <= 37; i++)
-        {
-                spp4[i] = spp5[ppp];
-                ppp++;
-        }
-        for (i = 0; i <= 36; i++)
-                spp6[i] = spp4[i];
-        spp6[37] = '_';
-        spp6[38] = 'D';
-        spp6[39] = 'E';
-        spp6[40] = 'P';
-        spp6[41] = '_';
-        if (LAT_DEP == 1)
-        {
-                spp6[42] = 'Y';
-                spp6[43] = 'E';
-                spp6[44] = 'S';
-        }
-        if (LAT_DEP == 0)
-        {
-                spp6[42] = 'N';
-                spp6[43] = 'O';
-                spp6[44] = '_';
-        }
-        if (parameters[0] == 'G')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'G';
-                spp6[47] = 'R';
-                spp6[48] = 'A';
-                spp6[49] = 'V';
-        }
-        if (parameters[0] == 'T')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'T';
-                spp6[47] = 'I';
-                spp6[48] = 'L';
-                spp6[49] = 'T';
-        }
-        if (parameters[0] == '2')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = '_';
-                spp6[48] = '_';
-                spp6[49] = 'H';
-        }
-        if (parameters[0] == '3')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = '_';
-                spp6[48] = 'S';
-                spp6[49] = 'N';
-        }
-        if (parameters[0] == '4')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = '_';
-                spp6[48] = 'W';
-                spp6[49] = 'E';
-        }
-        if (parameters[0] == '5')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'T';
-                spp6[47] = '_';
-                spp6[48] = 'S';
-                spp6[49] = 'N';
-        }
-        if (parameters[0] == '6')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'T';
-                spp6[47] = '_';
-                spp6[48] = 'W';
-                spp6[49] = 'E';
-        }
-        if (parameters[0] == '7')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = 'F';
-                spp6[48] = 'X';
-                spp6[49] = 'X';
-        }
-        if (parameters[0] == '8')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = 'F';
-                spp6[48] = 'Y';
-                spp6[49] = 'Y';
-        }
-        if (parameters[0] == '9')
-        {
-                spp6[45] = '_';
-                spp6[46] = 'D';
-                spp6[47] = 'F';
-                spp6[48] = 'X';
-                spp6[49] = 'Y';
-        }
-        spp6[50] = '.';
-        spp6[51] = 'g';
-        spp6[52] = 'r';
-        spp6[53] = 'w';
-        printf("Output file basename: ");
-        print_char_array(spp6, 50);
 
         if (access(spp6, 0) != -1 && OL == 'Y')
         {
@@ -1844,122 +1551,6 @@ int main(int argc, char *argv[])
                 }
         }
 
-        // if (OL == 'Y')
-
-        sprintf(fullpath, "%s%s", OutPath, spp6);
-        fp = fopen(fullpath, "w");
-        if (fp == NULL)
-        {
-                perror(fullpath);
-                return 1;
-        }
-
-        // if (OL == 'N')
-        // goto rrrrr;
-
-        fprintf(fp, "ATLANTIDA_VER_3.1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ ");
-        fprintf(fp, "%s %s\n", __DATE__, __TIME__);
-        fprintf(fp, "\n");
-        if (POINT == 1)
-        {
-                fprintf(fp, "STATION: ");
-                fputs(spp3, fp);
-        }
-        if (POINT == 1)
-                fprintf(fp, "LATITUDE:  %.4Lf degrees\n", teta1);
-        if (POINT == 1)
-                fprintf(fp, "LONGITUDE: %.4Lf degrees\n", lambda1);
-        if (POINT == 1)
-                fprintf(fp, "HEIGHT:  %d metres\n", alt);
-        if (POINT == 1)
-                fprintf(fp, "____________________________________________");
-        if (POINT == 1)
-                fprintf(fp, "\n");
-
-        if (parameters[0] == 'G')
-                fprintf(fp, "COMPONENT             G  (GRAVITY), nm/s**2\n");
-        if (parameters[0] == 'T')
-                fprintf(fp, "COMPONENT             T   (TILT),   nRad\n");
-        if (parameters[0] == '2')
-                fprintf(fp, "COMPONENT             2  (VERTICAL DISPLACEMENT), mm\n");
-        if (parameters[0] == '3')
-                fprintf(fp, "COMPONENT             3  (HORIZONTAL DISPLACEMENT SN), mm\n");
-        if (parameters[0] == '4')
-                fprintf(fp, "COMPONENT             4  (HORIZONTAL DISPLACEMENT WE), mm\n");
-        if (parameters[0] == '5')
-                fprintf(fp, "COMPONENT             5  (TILT SN), nano radians\n");
-        if (parameters[0] == '6')
-                fprintf(fp, "COMPONENT             6  (TILT WE), nano radians\n");
-        if (parameters[0] == '7')
-                fprintf(fp, "COMPONENT             7  (HORIZONTAL DEFORMATION XX), nanostrain\n");
-        if (parameters[0] == '8')
-                fprintf(fp, "COMPONENT             8  (HORIZONTAL DEFORMATION YY), nanostrain\n");
-        if (parameters[0] == '9')
-                fprintf(fp, "COMPONENT             9  (SHEAR  DEFORMATION XY), nanostrain\n");
-
-        if (parameters[8] == 'Y')
-                fprintf(fp, "Mass Correction       Y\n");
-        if (parameters[8] == 'N')
-                fprintf(fp, "Mass Correction       N\n");
-        if (parameters[2] == 'L')
-                fprintf(fp, "PHASE is related to   L   (LOCAL),  degrees\n");
-        if (parameters[2] == 'G')
-                fprintf(fp, "PHASE is related to   G   (GREENWICH),  degrees\n");
-        if (parameters[5] == 'Y')
-                fprintf(fp, "DISSIPATION           Y\n");
-        if (parameters[5] == 'N')
-                fprintf(fp, "DISSIPATION           N\n");
-
-        if (LAT_DEP == 1)
-                fprintf(fp, "LATITUDE DEPENDENCE:  YES\n");
-        if (LAT_DEP == 0)
-                fprintf(fp, "LATITUDE DEPENDENCE:  NO\n");
-
-        fprintf(fp, "\n");
-        if (PREM == 1)
-                fprintf(fp, "EARTH MODEL:          PREM\n");
-        if (IASP == 1)
-                fprintf(fp, "EARTH MODEL:          IASP91\n");
-        if (AK15 == 1)
-                fprintf(fp, "EARTH MODEL:          AK135\n");
-        if (CSR3 == 1)
-                fprintf(fp, "OCEAN MODEL:          CSR3.0\n");
-        if (CSR4 == 1)
-                fprintf(fp, "OCEAN MODEL:          CSR4.0\n");
-        if (NAO99b == 1)
-                fprintf(fp, "OCEAN MODEL:          NAO99b.0\n");
-        if (FES95 == 1)
-                fprintf(fp, "OCEAN MODEL:          FES95.2\n");
-        if (FES2012 == 1)
-                fprintf(fp, "OCEAN MODEL:          FES2012\n");
-        if (FES2014 == 1)
-                fprintf(fp, "OCEAN MODEL:          FES2014\n");
-        if (SWI80 == 1)
-                fprintf(fp, "OCEAN MODEL:          SCW80\n");
-        fprintf(fp, "ORDER OF POLYNOMS:    %d\n", n);
-
-        fprintf(fp, "\n");
-        if (CSR3 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           CSR3/.... \n");
-        if (CSR4 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           CSR4/.... \n");
-        if (NAO99b == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           NAO99b/.... \n");
-        if (FES95 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           FES95/... \n");
-        if (FES2012 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           FES2012/... \n");
-        if (FES2014 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           FES2014/... \n");
-        if (SWI80 == 1)
-                fprintf(fp, "<------ Input OCEAN MODEL:           SCW80/... \n");
-        if (PREM == 1)
-                fprintf(fp, "<------ Input LOADING DELTAFACTORS: DELTAFACTR/...\n");
-        if (IASP == 1)
-                fprintf(fp, "<------ Input LOADING DELTAFACTORS: DELTAFACTR/...\n");
-        if (AK15 == 1)
-                fprintf(fp, "<------ Input LOADING DELTAFACTORS: DELTAFACTR/...\n");
-        fprintf(fp, "\n");
         if (GRID == 1)
                 goto gg;
 
@@ -1975,7 +1566,7 @@ rrrrr:;
                 for (i = 0; i <= stlen - 1; i++)
                 {
                         if (i <= 11)
-                                fprintf(pini, "%c", spp3[i]);
+                                fprintf(pini, "%c", Station[i]);
                 }
                 if (stlen < 12)
                 {
@@ -1983,37 +1574,37 @@ rrrrr:;
                         for (i = 1; i <= pnpn; i++)
                                 fprintf(pini, " ");
                 }
-                if (teta1 < 0.0)
+                if (latitude < 0.0)
                 {
-                        if (teta1 > -100.0 && teta1 <= -10.0)
-                                fprintf(pini, "   %.5Lf", teta1);
-                        if (teta1 > -10.0)
-                                fprintf(pini, "    %.5Lf", teta1);
+                        if (latitude > -100.0 && latitude <= -10.0)
+                                fprintf(pini, "   %.5Lf", latitude);
+                        if (latitude > -10.0)
+                                fprintf(pini, "    %.5Lf", latitude);
                 }
-                if (teta1 >= 0.0)
+                if (latitude >= 0.0)
                 {
-                        if (teta1 < 100.0 && teta1 >= 10.0)
-                                fprintf(pini, "    %.5Lf", teta1);
-                        if (teta1 < 10.0 && teta1 >= 0.0)
-                                fprintf(pini, "     %.5Lf", teta1);
+                        if (latitude < 100.0 && latitude >= 10.0)
+                                fprintf(pini, "    %.5Lf", latitude);
+                        if (latitude < 10.0 && latitude >= 0.0)
+                                fprintf(pini, "     %.5Lf", latitude);
                 }
-                if (lambda1 < 0.0)
+                if (longitude < 0.0)
                 {
-                        if (lambda1 <= -100.0)
-                                fprintf(pini, "  %.5Lf", lambda1);
-                        if (lambda1 > -100.0 && lambda1 <= -10.0)
-                                fprintf(pini, "   %.5Lf", lambda1);
-                        if (lambda1 > -10.0)
-                                fprintf(pini, "    %.5Lf", lambda1);
+                        if (longitude <= -100.0)
+                                fprintf(pini, "  %.5Lf", longitude);
+                        if (longitude > -100.0 && longitude <= -10.0)
+                                fprintf(pini, "   %.5Lf", longitude);
+                        if (longitude > -10.0)
+                                fprintf(pini, "    %.5Lf", longitude);
                 }
-                if (lambda1 >= 0.0)
+                if (longitude >= 0.0)
                 {
-                        if (lambda1 >= 100.0)
-                                fprintf(pini, "   %.5Lf", lambda1);
-                        if (lambda1 < 100.0 && lambda1 >= 10.0)
-                                fprintf(pini, "    %.5Lf", lambda1);
-                        if (lambda1 < 10.0 && lambda1 >= 0.0)
-                                fprintf(pini, "     %.5Lf", lambda1);
+                        if (longitude >= 100.0)
+                                fprintf(pini, "   %.5Lf", longitude);
+                        if (longitude < 100.0 && longitude >= 10.0)
+                                fprintf(pini, "    %.5Lf", longitude);
+                        if (longitude < 10.0 && longitude >= 0.0)
+                                fprintf(pini, "     %.5Lf", longitude);
                 }
                 if (alt >= -9000 && alt <= -1000)
                         fprintf(pini, " %.0Lf.", alt * dbl);
@@ -2072,10 +1663,7 @@ rrrrr:;
         }
         if (OL == 'N')
                 goto ppppp;
-        fprintf(fp, "                     SUM             LOAD EFFECT         GRAVITY ATTR.\n");
-        fprintf(fp, "WAVE            AMPL     PHASE      AMPL     PHASE      AMPL     PHASE\n");
-        fprintf(fp, "C**********\n");
-        fprintf(fp, "    %d\n", nwave);
+
         if (OL == 'Y' && RW == 'Y' && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
         {
                 tst = fopen("PROLET.GRW", "a");
@@ -2090,7 +1678,7 @@ ppppp:;
                 sprintf(fullpath, "%s%s", DataPath, "DELTA_LAT/LAT.txt");
                 ltdep = fopen(fullpath, "w");
                 // strrem(DataPath, "/DELTA_LAT/LAT.txt");
-                fprintf(ltdep, "%.6Lf", teta1);
+                fprintf(ltdep, "%.6Lf", latitude);
                 fclose(ltdep);
         }
 
@@ -2113,7 +1701,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_K1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2126,7 +1713,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_K2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -2139,7 +1725,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_M2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -2152,7 +1737,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -2165,7 +1749,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_O1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -2178,7 +1761,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_P1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -2191,7 +1773,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_Q1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -2204,7 +1785,6 @@ ppppp:;
                                 kps = fopen("CSR3/CSR3_S2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -2221,7 +1801,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_K1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2234,7 +1813,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_K2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -2247,7 +1825,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_M2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -2260,7 +1837,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -2273,7 +1849,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_O1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -2286,7 +1861,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_P1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -2299,7 +1873,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_Q1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -2312,7 +1885,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_S2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -2325,7 +1897,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_2N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " 2N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " 2N2       ");
                                 }
@@ -2338,7 +1909,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_J1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  J1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  J1       ");
                                 }
@@ -2351,7 +1921,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_L2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  L2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  L2       ");
                                 }
@@ -2364,7 +1933,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_T2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  T2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  T2       ");
                                 }
@@ -2377,7 +1945,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_M1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M1       ");
                                 }
@@ -2390,7 +1957,6 @@ ppppp:;
                                 kps = fopen("CSR4/CSR4_OO1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " OO1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " OO1       ");
                                 }
@@ -2400,14 +1966,13 @@ ppppp:;
                 }
                 if (NAO99b == 1)
                 {
-                        teta1 = teta1; // проверено
+                        latitude = latitude; // проверено
                         if (w3 == 1 && ii == 3)
                         {
                                 kpc = fopen("NAO99b/NAO99b_K1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_K1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2420,7 +1985,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_K2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -2433,7 +1997,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_M2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -2446,7 +2009,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -2459,7 +2021,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_O1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -2472,7 +2033,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_P1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -2485,7 +2045,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_Q1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -2498,7 +2057,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_S2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -2511,7 +2069,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_2N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " 2N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " 2N2       ");
                                 }
@@ -2524,7 +2081,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_J1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  J1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  J1       ");
                                 }
@@ -2537,7 +2093,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_L2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  L2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  L2       ");
                                 }
@@ -2550,7 +2105,6 @@ ppppp:;
                                 kps = fopen("NAO99b/NAO99b_T2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  T2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  T2       ");
                                 }
@@ -2560,14 +2114,13 @@ ppppp:;
                 }
                 if (FES2012 == 1)
                 {
-                        teta1 = teta1;
+                        latitude = latitude;
                         if (w3 == 1 && ii == 3)
                         {
                                 kpc = fopen("FES2012/FES2012_K1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_K1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2580,7 +2133,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_K2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -2593,7 +2145,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_M2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -2606,7 +2157,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_N2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -2619,7 +2169,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_O1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -2632,7 +2181,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_P1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -2645,7 +2193,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_Q1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -2658,7 +2205,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_S2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -2671,7 +2217,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_2N2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " 2N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " 2N2       ");
                                 }
@@ -2684,7 +2229,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_J1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  J1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  J1       ");
                                 }
@@ -2697,7 +2241,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_L2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  L2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  L2       ");
                                 }
@@ -2710,7 +2253,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_R2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  R2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  R2       ");
                                 }
@@ -2723,7 +2265,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_S1_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S1       ");
                                 }
@@ -2736,7 +2277,6 @@ ppppp:;
                                 kps = fopen("FES2012/FES2012_T2_SS_Pn1120.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  T2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  T2       ");
                                 }
@@ -2746,7 +2286,7 @@ ppppp:;
                 }
                 if (FES2014 == 1)
                 {
-                        teta1 = teta1;
+                        latitude = latitude;
                         printf("FES2014");
                         if (w3 == 1 && ii == 3)
                         {
@@ -2756,7 +2296,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2771,7 +2310,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -2786,7 +2324,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -2801,7 +2338,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -2816,7 +2352,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -2831,7 +2366,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -2846,7 +2380,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -2861,7 +2394,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -2876,7 +2408,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " 2N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " 2N2       ");
                                 }
@@ -2891,7 +2422,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  J1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  J1       ");
                                 }
@@ -2906,7 +2436,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  L2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  L2       ");
                                 }
@@ -2921,7 +2450,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  R2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  R2       ");
                                 }
@@ -2936,7 +2464,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S1       ");
                                 }
@@ -2951,7 +2478,6 @@ ppppp:;
                                 kps = fopen(fullpath, "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  T2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  T2       ");
                                 }
@@ -2967,7 +2493,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_J1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  J1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  J1       ");
                                 }
@@ -2980,7 +2505,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_K1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -2993,7 +2517,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_K2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -3006,7 +2529,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_M2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -3019,7 +2541,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -3032,7 +2553,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_2N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " 2N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " 2N2       ");
                                 }
@@ -3045,7 +2565,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_O1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -3058,7 +2577,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_P1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -3071,7 +2589,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_PHI_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " FI1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " FI1       ");
                                 }
@@ -3084,7 +2601,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_PI1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " PI1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " PI1       ");
                                 }
@@ -3097,7 +2613,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_Q1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -3110,7 +2625,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_S2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -3123,7 +2637,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_SGI_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, " SIG1      ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, " SIG1      ");
                                 }
@@ -3136,7 +2649,6 @@ ppppp:;
                                 kps = fopen("FES95/FES95_T2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  T2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  T2       ");
                                 }
@@ -3152,7 +2664,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_K1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K1       ");
                                 }
@@ -3165,7 +2676,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_K2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  K2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  K2       ");
                                 }
@@ -3178,7 +2688,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_M2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  M2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  M2       ");
                                 }
@@ -3191,7 +2700,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_MF_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  MF       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  MF       ");
                                 }
@@ -3204,7 +2712,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_N2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  N2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  N2       ");
                                 }
@@ -3217,7 +2724,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_O1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  O1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  O1       ");
                                 }
@@ -3230,7 +2736,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_P1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  P1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  P1       ");
                                 }
@@ -3243,7 +2748,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_Q1_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  Q1       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  Q1       ");
                                 }
@@ -3256,7 +2760,6 @@ ppppp:;
                                 kps = fopen("SCW80/SCW_S2_SS_Pn720.txt", "r");
                                 if (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
                                 {
-                                        fprintf(fp, "  S2       ");
                                         if (OL == 'Y' && RW == 'Y')
                                                 fprintf(tst, "  S2       ");
                                 }
@@ -3518,11 +3021,11 @@ ppppp:;
                 FUNCC_A_EW = 0.0;
                 FUNCS_A_EW = 0.0;
 
-                teta = 90.0 - teta1;
-                if (lambda1 < 0.0)
-                        lambda = 360.0 + lambda1;
-                if (lambda1 >= 0.0)
-                        lambda = lambda1;
+                teta = 90.0 - latitude;
+                if (longitude < 0.0)
+                        lambda = 360.0 + longitude;
+                if (longitude >= 0.0)
+                        lambda = longitude;
 
                 PNKdif[0][0] = 1.0;
                 PNK[0][0] = 1.0;
@@ -3818,11 +3321,11 @@ ppppp:;
                         AMPL_SUM = sqrtl((FUNCC_A + FUNCC) * (FUNCC_A + FUNCC) + (FUNCS_A + FUNCS) * (FUNCS_A + FUNCS)) * CONST2;
                         FAZ = atan2l(FUNCS, FUNCC) * 180.0 / PI;
 
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ = FAZ - 180.0;
                         }
-                        // printf("%Lf",teta1);
+                        // printf("%Lf",latitude);
                         FAZ = 180.0 - FAZ;
                         if (FAZ < 0.0)
                                 FAZ = FAZ + 360.0;
@@ -3830,7 +3333,7 @@ ppppp:;
                                 FAZ = FAZ - 360.0;
                         if (parameters[2] == 'L')
                         {
-                                FAZ = FAZ - XONDE * lambda1;
+                                FAZ = FAZ - XONDE * longitude;
                         }
                         if (FAZ < 0.0)
                                 FAZ = FAZ + 360.0;
@@ -3838,7 +3341,7 @@ ppppp:;
                                 FAZ = FAZ + 360.0;
 
                         FAZ_A = atan2l(FUNCS_A, FUNCC_A) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_A = FAZ_A - 180.0;
                         }
@@ -3849,7 +3352,7 @@ ppppp:;
                                 FAZ_A = FAZ_A - 360.0;
                         if (parameters[2] == 'L')
                         {
-                                FAZ_A = FAZ_A - XONDE * lambda1;
+                                FAZ_A = FAZ_A - XONDE * longitude;
                         }
                         if (FAZ_A < 0.0)
                                 FAZ_A = FAZ_A + 360.0;
@@ -3857,14 +3360,14 @@ ppppp:;
                                 FAZ_A = FAZ_A + 360.0;
 
                         FAZ_SUM = atan2l((FUNCS_A + FUNCS), (FUNCC_A + FUNCC)) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_SUM = FAZ_SUM - 180.0;
                         }
                         FAZ_SUM = 180.0 - FAZ_SUM;
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SUM = FAZ_SUM - XONDE * lambda1;
+                                FAZ_SUM = FAZ_SUM - XONDE * longitude;
                         }
                         if (FAZ_SUM < 0.0)
                                 FAZ_SUM = FAZ_SUM + 360.0;
@@ -3884,7 +3387,7 @@ ppppp:;
                                 FAZ = FAZ - 180.0;
                         } // upward
 
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ = FAZ - 180.0;
                         }
@@ -3894,7 +3397,7 @@ ppppp:;
                                 FAZ = FAZ - 360.0;
                         if (parameters[2] == 'L')
                         {
-                                FAZ = -FAZ - XONDE * lambda1;
+                                FAZ = -FAZ - XONDE * longitude;
                         }
                         if (parameters[2] == 'G')
                         {
@@ -3916,7 +3419,7 @@ ppppp:;
                         FAZ = atan2l(FUNCS, FUNCC) * 180.0 / PI;
                         FAZG = FAZ;
 
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ = FAZ - 180.0;
                         }
@@ -3928,7 +3431,7 @@ ppppp:;
                                 FAZ = FAZ - 360.0;
                         if (parameters[2] == 'L')
                         {
-                                FAZ = -FAZ - XONDE * lambda1;
+                                FAZ = -FAZ - XONDE * longitude;
                         }
                         if (parameters[2] == 'G')
                         {
@@ -3941,7 +3444,7 @@ ppppp:;
                         if (FAZ < 0.0)
                                 FAZ = FAZ + 360.0;
                 }
-                GELMERT = 978032.7 * (1.0 + 0.0053024 * sin(teta1 * PI / 180.0) * sin(teta1 * PI / 180.0) + 0.0000058 * sin(2.0 * teta1 * PI / 180.0) * sin(2.0 * teta1 * PI / 180.0));
+                GELMERT = 978032.7 * (1.0 + 0.0053024 * sin(latitude * PI / 180.0) * sin(latitude * PI / 180.0) + 0.0000058 * sin(2.0 * latitude * PI / 180.0) * sin(2.0 * latitude * PI / 180.0));
                 if (parameters[0] == '5')
                 {
                         // SN-component
@@ -3956,37 +3459,37 @@ ppppp:;
                         AMPL_A_SN = AMPL_A_SN * 1.0E+9 / GELMERT;
                         AMPL_SUM_SN = AMPL_SUM_SN * 1.0E+9 / GELMERT;
                         FAZ_SN = atan2l(FUNCS_SN, FUNCC_SN) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_SN = FAZ_SN - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SN = -FAZ_SN - XONDE * lambda1;
+                                FAZ_SN = -FAZ_SN - XONDE * longitude;
                         }
                         if (FAZ_SN < 0.0)
                                 FAZ_SN = FAZ_SN + 360.0;
 
                         FAZ_A_SN = atan2l(FUNCS_A_SN, FUNCC_A_SN) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_A_SN = FAZ_A_SN - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_A_SN = -FAZ_A_SN - XONDE * lambda1;
+                                FAZ_A_SN = -FAZ_A_SN - XONDE * longitude;
                         }
                         if (FAZ_A_SN < 0.0)
                                 FAZ_A_SN = FAZ_A_SN + 360.0;
 
                         FAZ_SUM_SN = atan2l((FUNCS_A_SN + FUNCS_SN), (FUNCC_A_SN + FUNCC_SN)) * 180.0 / PI - 180.0;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_SUM_SN = FAZ_SUM_SN - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SUM_SN = -FAZ_SUM_SN - XONDE * lambda1;
+                                FAZ_SUM_SN = -FAZ_SUM_SN - XONDE * longitude;
                         }
                         if (FAZ_SUM_SN < 0.0)
                                 FAZ_SUM_SN = FAZ_SUM_SN + 360.0;
@@ -4011,37 +3514,37 @@ ppppp:;
                         AMPL_A_EW = AMPL_A_EW * 1.0E+9 / GELMERT;
                         AMPL_SUM_EW = AMPL_SUM_EW * 1.0E+9 / GELMERT;
                         FAZ_EW = atan2l(FUNCS_EW, FUNCC_EW) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_EW = FAZ_EW - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_EW = -FAZ_EW - XONDE * lambda1;
+                                FAZ_EW = -FAZ_EW - XONDE * longitude;
                         }
                         if (FAZ_EW < 0.0)
                                 FAZ_EW = FAZ_EW + 360.0;
 
                         FAZ_A_EW = atan2l(FUNCS_A_EW, FUNCC_A_EW) * 180.0 / PI;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_A_EW = FAZ_A_EW - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_A_EW = -FAZ_A_EW - XONDE * lambda1;
+                                FAZ_A_EW = -FAZ_A_EW - XONDE * longitude;
                         }
                         if (FAZ_A_EW < 0.0)
                                 FAZ_A_EW = FAZ_A_EW + 360.0;
 
                         FAZ_SUM_EW = atan2l((FUNCS_A_EW + FUNCS_EW), (FUNCC_A_EW + FUNCC_EW)) * 180.0 / PI - 180.0;
-                        if (XONDE == 1 && teta1 < 0.0)
+                        if (XONDE == 1 && latitude < 0.0)
                         {
                                 FAZ_SUM_EW = FAZ_SUM_EW - 180.0;
                         }
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SUM_EW = -FAZ_SUM_EW - XONDE * lambda1;
+                                FAZ_SUM_EW = -FAZ_SUM_EW - XONDE * longitude;
                         }
                         if (FAZ_SUM_EW < 0.0)
                                 FAZ_SUM_EW = FAZ_SUM_EW + 360.0;
@@ -4068,7 +3571,7 @@ ppppp:;
                         FAZ_SN = atan2l(FUNCS_SN, FUNCC_SN) * 180.0 / PI;
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SN = -FAZ_SN - XONDE * lambda1;
+                                FAZ_SN = -FAZ_SN - XONDE * longitude;
                         }
                         if (FAZ_SN < 0.0)
                                 FAZ_SN = FAZ_SN + 360.0;
@@ -4077,7 +3580,7 @@ ppppp:;
 
                         if (parameters[2] == 'L')
                         {
-                                FAZ_A_SN = -FAZ_A_SN - XONDE * lambda1;
+                                FAZ_A_SN = -FAZ_A_SN - XONDE * longitude;
                         }
                         if (FAZ_A_SN < 0.0)
                                 FAZ_A_SN = FAZ_A_SN + 360.0;
@@ -4086,7 +3589,7 @@ ppppp:;
 
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SUM_SN = -FAZ_SUM_SN - XONDE * lambda1;
+                                FAZ_SUM_SN = -FAZ_SUM_SN - XONDE * longitude;
                         }
                         if (FAZ_SUM_SN < 0.0)
                                 FAZ_SUM_SN = FAZ_SUM_SN + 360.0;
@@ -4113,7 +3616,7 @@ ppppp:;
 
                         if (parameters[2] == 'L')
                         {
-                                FAZ_EW = -FAZ_EW - XONDE * lambda1;
+                                FAZ_EW = -FAZ_EW - XONDE * longitude;
                         }
                         if (FAZ_EW < 0.0)
                                 FAZ_EW = FAZ_EW + 360.0;
@@ -4122,7 +3625,7 @@ ppppp:;
 
                         if (parameters[2] == 'L')
                         {
-                                FAZ_A_EW = -FAZ_A_EW - XONDE * lambda1;
+                                FAZ_A_EW = -FAZ_A_EW - XONDE * longitude;
                         }
                         if (FAZ_A_EW < 0.0)
                                 FAZ_A_EW = FAZ_A_EW + 360.0;
@@ -4131,7 +3634,7 @@ ppppp:;
 
                         if (parameters[2] == 'L')
                         {
-                                FAZ_SUM_EW = -FAZ_SUM_EW - XONDE * lambda1;
+                                FAZ_SUM_EW = -FAZ_SUM_EW - XONDE * longitude;
                         }
                         if (FAZ_SUM_EW < 0.0)
                                 FAZ_SUM_EW = FAZ_SUM_EW + 360.0;
@@ -4143,75 +3646,11 @@ ppppp:;
                 EW[ii][5] = AMPL_A_EW;
                 EW[ii][6] = FAZ_A_EW;
 
-                if (parameters[0] == 'G')
-                {
-                        if (10.0 * AMPL_SUM < 10)
-                                fprintf(fp, "    %3.4Lf", 10.0 * AMPL_SUM);
-                        if (10.0 * AMPL_SUM >= 10 && 10.0 * AMPL_SUM < 100)
-                                fprintf(fp, "   %3.4Lf", 10.0 * AMPL_SUM);
-                        if (10.0 * AMPL_SUM >= 100)
-                                fprintf(fp, "  %3.4Lf", 10.0 * AMPL_SUM);
-                        if (FAZ_SUM < 10)
-                                fprintf(fp, "    %3.4Lf", FAZ_SUM);
-                        if (FAZ_SUM >= 10 && FAZ_SUM < 100)
-                                fprintf(fp, "   %3.4Lf", FAZ_SUM);
-                        if (FAZ_SUM >= 100)
-                                fprintf(fp, "  %3.4Lf", FAZ_SUM);
-
-                        if (FAZ < 0)
-                                FAZ = FAZ + 360.0;
-
-                        if (10.0 * AMPL < 10)
-                                fprintf(fp, "    %3.4Lf", 10.0 * AMPL);
-                        if (10.0 * AMPL >= 10 && 10.0 * AMPL < 100)
-                                fprintf(fp, "   %3.4Lf", 10.0 * AMPL);
-                        if (10.0 * AMPL >= 100)
-                                fprintf(fp, "  %3.4Lf", 10.0 * AMPL);
-                        if (FAZ < 10)
-                                fprintf(fp, "    %3.4Lf", FAZ);
-                        if (FAZ >= 10 && FAZ < 100)
-                                fprintf(fp, "   %3.4Lf", FAZ);
-                        if (FAZ >= 100)
-                                fprintf(fp, "  %3.4Lf", FAZ);
-
-                        if (FAZ_A < 0)
-                                FAZ_A = FAZ_A + 360.0;
-                        if (10.0 * AMPL_A < 10)
-                                fprintf(fp, "    %3.4Lf", 10.0 * AMPL_A);
-                        if (10.0 * AMPL_A >= 10 && 10.0 * AMPL_A < 100)
-                                fprintf(fp, "   %3.4Lf", 10.0 * AMPL_A);
-                        if (10.0 * AMPL_A >= 100)
-                                fprintf(fp, "  %3.4Lf", 10.0 * AMPL_A);
-                        if (FAZ_A < 10)
-                                fprintf(fp, "    %3.4Lf", FAZ_A);
-                        if (FAZ_A >= 10 && FAZ_A < 100)
-                                fprintf(fp, "   %3.4Lf", FAZ_A);
-                        if (FAZ_A >= 100)
-                                fprintf(fp, "  %3.4Lf", FAZ_A);
-
-                        fprintf(fp, "\n");
-                }
-
                 if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6')
                 {
                         if (FAZ < 0)
                                 FAZ = FAZ + 360.0;
-
-                        if (AMPL < 10)
-                                fprintf(fp, "    %3.4Lf", AMPL);
-                        if (AMPL >= 10 && AMPL < 100)
-                                fprintf(fp, "   %3.4Lf", AMPL);
-                        if (AMPL >= 100)
-                                fprintf(fp, "  %3.4Lf", AMPL);
-                        if (FAZ < 10)
-                                fprintf(fp, "    %3.4Lf", FAZ);
-                        if (FAZ >= 10 && FAZ < 100)
-                                fprintf(fp, "   %3.4Lf", FAZ);
-                        if (FAZ >= 100)
-                                fprintf(fp, "  %3.4Lf", FAZ);
-
-                        fprintf(fp, "\n");
-                }
+               }
                 if (OL == 'Y' && RW == 'Y')
                 {
                         if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6')
@@ -4236,22 +3675,7 @@ ppppp:;
                 {
                         if (FAZ < 0)
                                 FAZ = FAZ + 360.0;
-
-                        if (AMPL < 10)
-                                fprintf(fp, "    %3.4Lf", AMPL);
-                        if (AMPL >= 10 && AMPL < 100)
-                                fprintf(fp, "   %3.4Lf", AMPL);
-                        if (AMPL >= 100)
-                                fprintf(fp, "  %3.4Lf", AMPL);
-                        if (FAZ < 10)
-                                fprintf(fp, "    %3.4Lf", FAZ);
-                        if (FAZ >= 10 && FAZ < 100)
-                                fprintf(fp, "   %3.4Lf", FAZ);
-                        if (FAZ >= 100)
-                                fprintf(fp, "  %3.4Lf", FAZ);
-
-                        fprintf(fp, "\n");
-                }
+               }
                 if (OL == 'Y' && RW == 'Y')
                 {
                         if (parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
@@ -4303,858 +3727,6 @@ ppppp:;
         if (RW == 'Y')
                 fclose(tst);
 
-        if (parameters[0] == 'T')
-        {
-
-                // SN-component
-
-                if (parameters[0] == 'T')
-                {
-                        fprintf(fp, "SN-component\n");
-                        for (k = 1; k <= 20; k++)
-                        {
-                                if (CSR3 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                }
-                                if (CSR4 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w19 == 1 && k == 19)
-                                        {
-                                                fprintf(fp, "  M1       ");
-                                        }
-                                        if (w20 == 1 && k == 20)
-                                        {
-                                                fprintf(fp, " OO1       ");
-                                        }
-                                }
-                                if (NAO99b == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                }
-
-                                if (FES2012 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w17 == 1 && k == 17)
-                                        {
-                                                fprintf(fp, "  S1       ");
-                                        }
-                                        if (w18 == 1 && k == 18)
-                                        {
-                                                fprintf(fp, "  R2       ");
-                                        }
-                                }
-
-                                if (FES2014 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w17 == 1 && k == 17)
-                                        {
-                                                fprintf(fp, "  S1       ");
-                                        }
-                                        if (w18 == 1 && k == 18)
-                                        {
-                                                fprintf(fp, "  R2       ");
-                                        }
-                                }
-
-                                if (FES95 == 1)
-                                {
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, " 2N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w12 == 1 && k == 12)
-                                        {
-                                                fprintf(fp, " PHI       ");
-                                        }
-                                        if (w13 == 1 && k == 13)
-                                        {
-                                                fprintf(fp, " PI1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w14 == 1 && k == 14)
-                                        {
-                                                fprintf(fp, " SGI       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                }
-
-                                if (SWI80 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w10 == 1 && k == 10)
-                                        {
-                                                fprintf(fp, "  MF       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                }
-                                if (SN[k][1] != 0.0)
-                                {
-                                        if (10.0 * SN[k][1] / 10000.0 < 10)
-                                                fprintf(fp, "  %.5Lf", 10.0 * SN[k][1] / 10000.0);
-                                        if (10.0 * SN[k][1] / 10000.0 >= 10 && 10.0 * SN[k][1] / 10000.0 < 100)
-                                                fprintf(fp, " %3.5Lf", 10.0 * SN[k][1] / 10000.0);
-                                        if (10.0 * SN[k][1] / 10000.0 >= 100)
-                                                fprintf(fp, "%3.5Lf", 10.0 * SN[k][1] / 10000.0);
-                                        if (SN[k][2] < 0.0)
-                                                SN[k][2] = SN[k][2] + 360.0;
-                                        if (SN[k][2] < 10.0)
-                                                fprintf(fp, "     %.4Lf", SN[k][2]);
-                                        if (SN[k][2] >= 10.0 && SN[k][2] < 100.0)
-                                                fprintf(fp, "    %.4Lf", SN[k][2]);
-                                        if (SN[k][2] >= 100.0)
-                                                fprintf(fp, "   %.4Lf", SN[k][2]);
-
-                                        if (10.0 * SN[k][3] / 10000.0 < 10)
-                                                fprintf(fp, "   %3.5Lf", 10.0 * SN[k][3] / 10000.0);
-                                        if (10.0 * SN[k][3] / 10000.0 >= 10 && 10.0 * SN[k][3] / 10000.0 < 100)
-                                                fprintf(fp, "  %3.5Lf", 10.0 * SN[k][3] / 10000.0);
-                                        if (10.0 * SN[k][3] / 10000.0 >= 100)
-                                                fprintf(fp, "   %3.5Lf", 10.0 * SN[k][3] / 10000.0);
-                                        if (SN[k][4] < 0.0)
-                                                SN[k][4] = SN[k][4] + 360.0;
-                                        if (SN[k][4] < 10)
-                                                fprintf(fp, "    %3.4Lf", SN[k][4]);
-                                        if (SN[k][4] >= 10 && SN[k][4] < 100)
-                                                fprintf(fp, "   %3.4Lf", SN[k][4]);
-                                        if (SN[k][4] >= 100)
-                                                fprintf(fp, "  %3.4Lf", SN[k][4]);
-                                        // fprintf(fp,"        %3.4Lf    %3.4Lf",10.0*AMPL, FAZ);
-
-                                        if (10.0 * SN[k][5] / 10000.0 < 10)
-                                                fprintf(fp, "   %3.5Lf", 10.0 * SN[k][5] / 10000.0);
-                                        if (10.0 * SN[k][5] / 10000.0 >= 10 && 10.0 * SN[k][5] / 10000.0 < 100)
-                                                fprintf(fp, "  %3.5Lf", 10.0 * SN[k][5] / 10000.0);
-                                        if (10.0 * SN[k][5] / 10000.0 >= 100)
-                                                fprintf(fp, "% 3.5Lf", 10.0 * SN[k][5] / 10000.0);
-                                        if (SN[k][6] < 0.0)
-                                                SN[k][6] = SN[k][6] + 360.0;
-                                        if (SN[k][6] < 10)
-                                                fprintf(fp, "    %3.4Lf", SN[k][6]);
-                                        if (SN[k][6] >= 10 && SN[k][6] < 100)
-                                                fprintf(fp, "   %3.4Lf", SN[k][6]);
-                                        if (SN[k][6] >= 100)
-                                                fprintf(fp, "  %3.4Lf", SN[k][6]);
-
-                                        fprintf(fp, "\n");
-                                }
-                        }
-                        fprintf(fp, "\n"); // last
-                        // EW-component
-                        fprintf(fp, "EW-component\n");
-                        for (k = 1; k <= 20; k++)
-                        {
-                                if (CSR3 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                }
-
-                                if (CSR4 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w19 == 1 && k == 19)
-                                        {
-                                                fprintf(fp, "  M1       ");
-                                        }
-                                        if (w20 == 1 && k == 20)
-                                        {
-                                                fprintf(fp, " OO1       ");
-                                        }
-                                }
-                                if (NAO99b == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                }
-
-                                if (FES2012 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w17 == 1 && k == 17)
-                                        {
-                                                fprintf(fp, "  S1       ");
-                                        }
-                                        if (w18 == 1 && k == 18)
-                                        {
-                                                fprintf(fp, "  R2       ");
-                                        }
-                                }
-
-                                if (FES2014 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, "  2N2      ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                        if (w16 == 1 && k == 16)
-                                        {
-                                                fprintf(fp, "  L2       ");
-                                        }
-                                        if (w17 == 1 && k == 17)
-                                        {
-                                                fprintf(fp, "  S1       ");
-                                        }
-                                        if (w18 == 1 && k == 18)
-                                        {
-                                                fprintf(fp, "  R2       ");
-                                        }
-                                }
-
-                                if (FES95 == 1)
-                                {
-                                        if (w9 == 1 && k == 9)
-                                        {
-                                                fprintf(fp, "  J1       ");
-                                        }
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w11 == 1 && k == 11)
-                                        {
-                                                fprintf(fp, " 2N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w12 == 1 && k == 12)
-                                        {
-                                                fprintf(fp, " PHI       ");
-                                        }
-                                        if (w13 == 1 && k == 13)
-                                        {
-                                                fprintf(fp, " PI1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                        if (w14 == 1 && k == 14)
-                                        {
-                                                fprintf(fp, " SGI       ");
-                                        }
-                                        if (w15 == 1 && k == 15)
-                                        {
-                                                fprintf(fp, "  T2       ");
-                                        }
-                                }
-
-                                if (SWI80 == 1)
-                                {
-                                        if (w3 == 1 && k == 3)
-                                        {
-                                                fprintf(fp, "  K1       ");
-                                        }
-                                        if (w6 == 1 && k == 6)
-                                        {
-                                                fprintf(fp, "  K2       ");
-                                        }
-                                        if (w1 == 1 && k == 1)
-                                        {
-                                                fprintf(fp, "  M2       ");
-                                        }
-                                        if (w10 == 1 && k == 10)
-                                        {
-                                                fprintf(fp, "  MF       ");
-                                        }
-                                        if (w7 == 1 && k == 7)
-                                        {
-                                                fprintf(fp, "  N2       ");
-                                        }
-                                        if (w2 == 1 && k == 2)
-                                        {
-                                                fprintf(fp, "  O1       ");
-                                        }
-                                        if (w4 == 1 && k == 4)
-                                        {
-                                                fprintf(fp, "  P1       ");
-                                        }
-                                        if (w5 == 1 && k == 5)
-                                        {
-                                                fprintf(fp, "  Q1       ");
-                                        }
-                                        if (w8 == 1 && k == 8)
-                                        {
-                                                fprintf(fp, "  S2       ");
-                                        }
-                                }
-
-                                if (EW[k][1] != 0.0)
-                                {
-                                        if (10.0 * EW[k][1] / 10000.0 < 10)
-                                                fprintf(fp, "  %.5Lf", 10.0 * EW[k][1] / 10000.0);
-                                        if (10.0 * EW[k][1] / 10000.0 >= 10 && 10.0 * EW[k][1] / 10000.0 < 100)
-                                                fprintf(fp, " %3.5Lf", 10.0 * EW[k][1] / 10000.0);
-                                        if (10.0 * EW[k][1] / 10000.0 >= 100)
-                                                fprintf(fp, "%3.5Lf", 10.0 * EW[k][1] / 10000.0);
-                                        if (EW[k][2] < 0.0)
-                                                EW[k][2] = EW[k][2] + 360.0;
-                                        if (EW[k][2] < 10.0)
-                                                fprintf(fp, "     %.4Lf", EW[k][2]);
-                                        if (EW[k][2] >= 10.0 && EW[k][2] < 100.0)
-                                                fprintf(fp, "    %.4Lf", EW[k][2]);
-                                        if (EW[k][2] >= 100.0)
-                                                fprintf(fp, "   %.4Lf", EW[k][2]);
-
-                                        if (10.0 * EW[k][3] / 10000.0 < 10.0)
-                                                fprintf(fp, "   %3.5Lf", 10.0 * EW[k][3] / 10000.0);
-                                        if (10.0 * EW[k][3] / 10000.0 >= 10.0 && 10.0 * EW[k][3] / 10000.0 < 100.0)
-                                                fprintf(fp, "  %3.5Lf", 10.0 * EW[k][3] / 10000.0);
-                                        if (10.0 * EW[k][3] / 10000.0 >= 100)
-                                                fprintf(fp, " %3.5Lf", 10.0 * EW[k][3] / 10000.0);
-                                        if (EW[k][4] < 0.0)
-                                                EW[k][4] = EW[k][4] + 360.0;
-                                        if (EW[k][4] < 10)
-                                                fprintf(fp, "    %3.4Lf", EW[k][4]);
-                                        if (EW[k][4] >= 10 && EW[k][4] < 100)
-                                                fprintf(fp, "   %3.4Lf", EW[k][4]);
-                                        if (EW[k][4] >= 100)
-                                                fprintf(fp, "  %3.4Lf", EW[k][4]);
-
-                                        if (10.0 * EW[k][5] / 10000.0 < 10)
-                                                fprintf(fp, "   %3.5Lf", 10.0 * EW[k][5] / 10000.0);
-                                        if (10.0 * EW[k][5] / 10000.0 >= 10 && 10.0 * EW[k][5] / 10000.0 < 100)
-                                                fprintf(fp, "  %3.5Lf", 10.0 * EW[k][5] / 10000.0);
-                                        if (10.0 * EW[k][5] / 10000.0 >= 100)
-                                                fprintf(fp, "% 3.5Lf", 10.0 * EW[k][5] / 10000.0);
-                                        if (EW[k][6] < 0.0)
-                                                EW[k][6] = EW[k][6] + 360.0;
-                                        if (EW[k][6] < 10)
-                                                fprintf(fp, "    %3.4Lf", EW[k][6]);
-                                        if (EW[k][6] >= 10 && EW[k][6] < 100)
-                                                fprintf(fp, "   %3.4Lf", EW[k][6]);
-                                        if (EW[k][6] >= 100)
-                                                fprintf(fp, "  %3.4Lf", EW[k][6]);
-
-                                        fprintf(fp, "\n");
-                                }
-                        }
-                }
-        }
-
-        fclose(fp);
         fclose(lp);
 ffg:;
 
@@ -5163,196 +3735,6 @@ ffg:;
                 printf("\n");
                 printf("\n");
                 printf("ROWS calculation. Please wait.");
-        }
-        if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
-        {
-                if (parameters[0] == 'G')
-                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
-                        // system("bash ./run.sh");
-                        return 1;
-                if (parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9')
-                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
-                        // system("bash ./run.sh");
-                        return 1;
-                if (parameters[0] == '5' || parameters[0] == '6')
-                        // system("/home/roman/gitrepo/atlantida/build/prolet --ini PROLET.INI --grw PROLET.GRW --common ../data/common/");
-                        // system("bash ./run.sh");
-                        return 1;
-                if (OL == 'N')
-                {
-                        for (i = 0; i <= 27; i++)
-                                spp003[i] = spp6[i];
-                        if (parameters[0] == 'G')
-                        {
-                                spp003[28] = 'G';
-                                spp003[29] = 'R';
-                                spp003[30] = 'A';
-                                spp003[31] = 'V';
-                        }
-                        if (parameters[0] == '2')
-                        {
-                                spp003[28] = 'D';
-                                spp003[29] = '_';
-                                spp003[30] = 'H';
-                                spp003[31] = '_';
-                        }
-                        if (parameters[0] == '3')
-                        {
-                                spp003[28] = 'D';
-                                spp003[29] = '_';
-                                spp003[30] = 'S';
-                                spp003[31] = 'N';
-                        }
-                        if (parameters[0] == '4')
-                        {
-                                spp003[28] = 'D';
-                                spp003[29] = '_';
-                                spp003[30] = 'W';
-                                spp003[31] = 'E';
-                        }
-                        if (parameters[0] == '5')
-                        {
-                                spp003[28] = 'T';
-                                spp003[29] = '_';
-                                spp003[30] = 'S';
-                                spp003[31] = 'N';
-                        }
-                        if (parameters[0] == '6')
-                        {
-                                spp003[28] = 'T';
-                                spp003[29] = '_';
-                                spp003[30] = 'W';
-                                spp003[31] = 'E';
-                        }
-                        if (parameters[0] == '7')
-                        {
-                                spp003[28] = 'S';
-                                spp003[29] = '_';
-                                spp003[30] = 'X';
-                                spp003[31] = 'X';
-                        }
-                        if (parameters[0] == '8')
-                        {
-                                spp003[28] = 'S';
-                                spp003[29] = '_';
-                                spp003[30] = 'Y';
-                                spp003[31] = 'Y';
-                        }
-                        if (parameters[0] == '9')
-                        {
-                                spp003[28] = 'S';
-                                spp003[29] = '_';
-                                spp003[30] = 'X';
-                                spp003[31] = 'Y';
-                        }
-                        if (LAT_DEP == 1)
-                        {
-                                spp003[32] = '_';
-                                spp003[33] = 'L';
-                                spp003[34] = 'A';
-                                spp003[35] = 'T';
-                                spp003[36] = '_';
-                                spp003[37] = 'D';
-                                spp003[38] = 'E';
-                                spp003[39] = 'P';
-                                spp003[40] = '_';
-                                spp003[41] = 'Y';
-                                spp003[42] = 'E';
-                                spp003[43] = 'S';
-                        }
-                        if (LAT_DEP == 0)
-                        {
-                                spp003[32] = '_';
-                                spp003[33] = 'L';
-                                spp003[34] = 'A';
-                                spp003[35] = 'T';
-                                spp003[36] = '_';
-                                spp003[37] = 'D';
-                                spp003[38] = 'E';
-                                spp003[39] = 'P';
-                                spp003[40] = '_';
-                                spp003[41] = '_';
-                                spp003[42] = 'N';
-                                spp003[43] = 'O';
-                        }
-                }
-                // Перенос и переименование файлов DAT и PRN
-                for (i = 0; i <= 53; i++)
-                        spp61[i] = spp6[i];
-                spp61[51] = 'd';
-                spp61[52] = 'a';
-                spp61[53] = 't';
-                spp003[44] = '.';
-                spp003[45] = 'd';
-                spp003[46] = 'a';
-                spp003[47] = 't';
-                rezdat = fopen("RESULTS.DAT", "r");
-                if (rezdat == NULL) {
-                        perror("Error opening file RESULTS.DAT");
-                        return 1;
-                }
-                if (OL == 'Y')
-                {
-                        rezdat1 = fopen(spp61, "w");
-                }
-                if (OL == 'N')
-                {
-                        rezdat1 = fopen(spp003, "w");
-                }
-                sch = 1;
-                while (fgets(spp22, 500, rezdat))
-                {
-                        fputs(spp22, rezdat1);
-                        if (sch == 13 && LAT_DEP == 1)
-                                fprintf(rezdat1, "LATITUDE DEPENDENCE:  YES\n");
-                        if (sch == 13 && LAT_DEP == 0)
-                                fprintf(rezdat1, "LATITUDE DEPENDENCE:   NO\n");
-                        sch++;
-                }
-                fclose(rezdat);
-                fclose(rezdat1);
-                // remove("RESULTS.DAT");
-
-                for (i = 0; i <= 53; i++)
-                        spp62[i] = spp6[i];
-                spp62[51] = 'p';
-                spp62[52] = 'r';
-                spp62[53] = 'n';
-                spp003[44] = '.';
-                spp003[45] = 'p';
-                spp003[46] = 'r';
-                spp003[47] = 'n';
-                rezprn = fopen("RESULTS.PRN", "r");
-                if (OL == 'Y')
-                {
-                        rezprn1 = fopen(spp62, "w");
-                }
-                if (OL == 'N')
-                {
-                        rezprn1 = fopen(spp003, "w");
-                }
-                sch = 1;
-                while (fgets(spp23, 700, rezprn))
-                {
-                        if (sch != 11)
-                                fputs(spp23, rezprn1);
-                        if (sch == 8 && LAT_DEP == 1)
-                        {
-                                fprintf(rezprn1, "LATITUDE DEPENDENCE:  YES\n");
-                                fprintf(rezprn1, "\n");
-                        }
-                        if (sch == 8 && LAT_DEP == 0)
-                        {
-                                fprintf(rezprn1, "LATITUDE DEPENDENCE:   NO\n");
-                                fprintf(rezprn1, "\n");
-                        }
-                        sch++;
-                }
-                fclose(rezprn);
-                fclose(rezprn1);
-                // remove("RESULTS.PRN");
-                // remove("PROLET.GRW");
-                // remove("PROLET.INI");
         }
 
 gg:;
@@ -5373,10 +3755,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_K1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_K1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5384,10 +3762,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_K2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_K2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5395,10 +3769,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_M2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_M2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5406,10 +3776,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_N2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5417,10 +3783,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_O1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_O1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5428,10 +3790,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_P1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_P1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5439,10 +3797,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_Q1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_Q1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5450,10 +3804,6 @@ gg:;
                         {
                                 kpc = fopen("CSR3/CSR3_S2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR3/CSR3_S2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5465,10 +3815,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_K1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_K1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5476,10 +3822,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_K2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_K2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5487,10 +3829,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_M2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_M2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5498,10 +3836,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_N2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5509,10 +3843,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_O1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_O1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5520,10 +3850,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_P1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_P1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5531,10 +3857,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_Q1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_Q1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5542,10 +3864,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_S2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_S2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5553,10 +3871,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_2N2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_2N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, " 2N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5564,10 +3878,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_J1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_J1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  J1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5575,10 +3885,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_L2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_L2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  L2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5586,10 +3892,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_T2_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_T2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  T2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5597,10 +3899,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_M1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_M1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5608,10 +3906,6 @@ gg:;
                         {
                                 kpc = fopen("CSR4/CSR4_OO1_CS_Pn720.txt", "r");
                                 kps = fopen("CSR4/CSR4_OO1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, " OO1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5623,10 +3917,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_K1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_K1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5634,10 +3924,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_K2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_K2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5645,10 +3931,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_M2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_M2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5656,10 +3938,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_N2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5667,10 +3945,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_O1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_O1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5678,10 +3952,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_P1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_P1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5689,10 +3959,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_Q1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_Q1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5700,10 +3966,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_S2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_S2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5711,10 +3973,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_2N2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_2N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, " 2N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5722,10 +3980,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_J1_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_J1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  J1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5733,10 +3987,6 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_L2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_L2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  L2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5744,25 +3994,17 @@ gg:;
                         {
                                 kpc = fopen("NAO99b/NAO99b_T2_CS_Pn720.txt", "r");
                                 kps = fopen("NAO99b/NAO99b_T2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  T2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
                 }
                 if (FES2012 == 1)
                 {
-                        teta1 = teta1;
+                        latitude = latitude;
                         if (w3 == 1 && ii == 3)
                         {
                                 kpc = fopen("FES2012/FES2012_K1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_K1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5770,10 +4012,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_K2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_K2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5781,10 +4019,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_M2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_M2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5792,10 +4026,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_N2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_N2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5803,10 +4033,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_O1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_O1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5814,10 +4040,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_P1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_P1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5825,10 +4047,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_Q1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_Q1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5836,10 +4054,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_S2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_S2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5847,10 +4061,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_2N2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_2N2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, " 2N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5858,10 +4068,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_J1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_J1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  J1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5869,10 +4075,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_L2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_L2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  L2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5880,10 +4082,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_R2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_R2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  R2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5891,10 +4089,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_S1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_S1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5902,10 +4096,6 @@ gg:;
                         {
                                 kpc = fopen("FES2012/FES2012_T2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2012/FES2012_T2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  T2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5913,15 +4103,11 @@ gg:;
 
                 if (FES2014 == 1)
                 {
-                        teta1 = teta1;
+                        latitude = latitude;
                         if (w3 == 1 && ii == 3)
                         {
                                 kpc = fopen("FES2014/FES2014_K1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_K1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5929,10 +4115,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_K2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_K2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5940,10 +4122,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_M2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_M2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5951,10 +4129,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_N2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_N2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -5962,10 +4136,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_O1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_O1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5973,10 +4143,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_P1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_P1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5984,10 +4150,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_Q1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_Q1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -5995,10 +4157,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_S2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_S2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6006,10 +4164,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_2N2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_2N2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, " 2N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6017,10 +4171,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_J1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_J1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  J1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6028,10 +4178,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_L2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_L2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  L2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6039,10 +4185,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_R2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_R2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  R2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6050,10 +4192,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_S1_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_S1_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6061,10 +4199,6 @@ gg:;
                         {
                                 kpc = fopen("FES2014/FES2014_T2_CS_Pn1120.txt", "r");
                                 kps = fopen("FES2014/FES2014_T2_SS_Pn1120.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  T2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6076,7 +4210,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_J1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_J1_SS_Pn720.txt", "r");
-                                fprintf(fp, "  J1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6084,7 +4217,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_K1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_K1_SS_Pn720.txt", "r");
-                                fprintf(fp, "  K1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6092,7 +4224,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_K2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_K2_SS_Pn720.txt", "r");
-                                fprintf(fp, "  K2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6100,7 +4231,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_M2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_M2_SS_Pn720.txt", "r");
-                                fprintf(fp, "  M2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6108,7 +4238,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_N2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_N2_SS_Pn720.txt", "r");
-                                fprintf(fp, "  N2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6116,7 +4245,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_2N2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_2N2_SS_Pn720.txt", "r");
-                                fprintf(fp, " 2N2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6124,7 +4252,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_O1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_O1_SS_Pn720.txt", "r");
-                                fprintf(fp, "  O1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6132,7 +4259,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_P1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_P1_SS_Pn720.txt", "r");
-                                fprintf(fp, "  P1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6140,7 +4266,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_PHI_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_PHI_SS_Pn720.txt", "r");
-                                fprintf(fp, " PHI1       \n");
                                 XONDE = 0.0;
                                 ww++;
                         }
@@ -6148,7 +4273,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_PI1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_PI1_SS_Pn720.txt", "r");
-                                fprintf(fp, " PI1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6156,7 +4280,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_Q1_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_Q1_SS_Pn720.txt", "r");
-                                fprintf(fp, "  Q1       \n");
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6164,7 +4287,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_S2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_S2_SS_Pn720.txt", "r");
-                                fprintf(fp, "  S2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6172,7 +4294,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_SGI_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_SGI_SS_Pn720.txt", "r");
-                                fprintf(fp, " SIG1       \n");
                                 XONDE = 0.0;
                                 ww++;
                         }
@@ -6180,7 +4301,6 @@ gg:;
                         {
                                 kpc = fopen("FES95/FES95_T2_CS_Pn720.txt", "r");
                                 kps = fopen("FES95/FES95_T2_SS_Pn720.txt", "r");
-                                fprintf(fp, "  T2       \n");
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6192,10 +4312,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_K1_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_K1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6203,10 +4319,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_K2_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_K2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  K2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6214,10 +4326,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_M2_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_M2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  M2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6225,10 +4333,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_MF_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_MF_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  MF       \n");
-                                }
                                 XONDE = 0.0;
                                 ww++;
                         }
@@ -6236,10 +4340,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_N2_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_N2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  N2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6247,10 +4347,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_O1_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_O1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  O1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6258,10 +4354,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_P1_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_P1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  P1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6269,10 +4361,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_Q1_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_Q1_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  Q1       \n");
-                                }
                                 XONDE = 1.0;
                                 ww++;
                         }
@@ -6280,10 +4368,6 @@ gg:;
                         {
                                 kpc = fopen("SCW80/SCW_S2_CS_Pn720.txt", "r");
                                 kps = fopen("SCW80/SCW_S2_SS_Pn720.txt", "r");
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "  S2       \n");
-                                }
                                 XONDE = 2.0;
                                 ww++;
                         }
@@ -6532,15 +4616,13 @@ gg:;
 
                 } // FIN CYCLE BY LATITUDE
 
-                // PRINTING
-                fprintf(fp, "Longitude Latitude       AMPLITUDE                  PHASE\n");
-                teta1 = LatFin;
-                dlambda1 = stepl;
-                dteta1 = stept;
+                latitude = LatFin;
+                dlongitude = stepl;
+                dlatitude = stept;
                 for (l = 0; l <= NSTEP_LAT; l++)
                 {
 
-                        lambda1 = LongStart;
+                        longitude = LongStart;
                         for (j = 0; j <= NSTEP_LONG; j++)
                         {
                                 if (parameters[0] == 'G')
@@ -6551,15 +4633,15 @@ gg:;
                                         FS_A[l][j] = FS_A[l][j] * CONST;
                                         AMPL = sqrtl((FC[l][j] + FC_A[l][j]) * (FC[l][j] + FC_A[l][j]) + (FS[l][j] + FS_A[l][j]) * (FS[l][j] + FS_A[l][j]));
                                         FAZ = atan2l(FS[l][j] + FS_A[l][j], FC[l][j] + FC_A[l][j]) * 180.0 / PI;
-                                        if (XONDE == 1 && teta1 < 0.0)
+                                        if (XONDE == 1 && latitude < 0.0)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
-                                        if (XONDE == 0 && teta1 <= 90 && teta1 >= 35.2666666)
+                                        if (XONDE == 0 && latitude <= 90 && latitude >= 35.2666666)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
-                                        if (XONDE == 0 && teta1 >= -90 && teta1 <= -35.2666666)
+                                        if (XONDE == 0 && latitude >= -90 && latitude <= -35.2666666)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
@@ -6568,7 +4650,7 @@ gg:;
                                         FAZ = 180.0 - FAZ;
                                         if (parameters[2] == 'L')
                                         {
-                                                FAZ = FAZ - XONDE * lambda1;
+                                                FAZ = FAZ - XONDE * longitude;
                                         }
                                         if (FAZ > 360.0)
                                                 FAZ = FAZ - 360.0;
@@ -6582,15 +4664,15 @@ gg:;
                                         FS[l][j] = FS[l][j] * 1.0;
                                         AMPL = sqrtl(FC[l][j] * FC[l][j] + FS[l][j] * FS[l][j]) * CONST2;
                                         FAZ = atan2l(FS[l][j], FC[l][j]) * 180.0 / PI;
-                                        if (XONDE == 1 && teta1 < 0.0)
+                                        if (XONDE == 1 && latitude < 0.0)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
-                                        if (XONDE == 0 && teta1 <= 90 && teta1 >= 35.2666666)
+                                        if (XONDE == 0 && latitude <= 90 && latitude >= 35.2666666)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
-                                        if (XONDE == 0 && teta1 >= -90 && teta1 <= -35.2666666)
+                                        if (XONDE == 0 && latitude >= -90 && latitude <= -35.2666666)
                                         {
                                                 FAZ = FAZ - 180.0;
                                         }
@@ -6600,31 +4682,59 @@ gg:;
                                                 FAZ = FAZ - 360.0;
                                         if (parameters[2] == 'L')
                                         {
-                                                FAZ = -FAZ - XONDE * lambda1;
+                                                FAZ = -FAZ - XONDE * longitude;
                                         }
                                         if (FAZ < 0.0)
                                                 FAZ = FAZ + 360.0;
                                 }
 
-                                if (parameters[0] == 'G')
-                                {
-                                        fprintf(fp, "%Lf %Lf %.18Le %.18Le\n", lambda1, teta1, 10.0 * AMPL, FAZ);
-                                }
-                                if (parameters[0] == '2')
-                                {
-                                        fprintf(fp, "%Lf %Lf %.18Le %.18Le\n", lambda1, teta1, AMPL, FAZ);
-                                }
-                                lambda1 = lambda1 + dlambda1;
-                                if (lambda1 > 180.0)
-                                        lambda1 = lambda1 - 360.0;
+                                longitude = longitude + dlongitude;
+                                if (longitude > 180.0)
+                                        longitude = longitude - 360.0;
                         }
-                        teta1 = teta1 - dteta1;
+                        latitude = latitude - dlatitude;
                 }
         ff:;
         }
         // FINE CYCLE BY WAVES
 
 rg:;
+        return 0;
+}
+
+int main(int argc, char *argv[])
+{
+        char *EndPnt;
+        char *IniPath = argv[1];
+        char *Argument;
+        long double Latitude, Longitude;
+        int Altitude;
+
+        printf("Path to ini.txt: %s\n", IniPath);
+
+        char *DataPath = argv[2];
+        printf("Path to Data: %s\n", DataPath);
+
+        char *OutPath = argv[3];
+        printf("Out for Data: %s\n", OutPath);
+
+        char *Station = argv[4];
+        printf("Station: %s\n", Station);
+
+        Argument = argv[5];
+        Latitude = strtold(Argument, &EndPnt);
+        printf("Latitude: %Lf\n", Latitude);
+
+        Argument = argv[6];
+        Longitude = strtold(Argument, &EndPnt);
+        printf("Longitude: %Lf\n", Longitude);
+
+        Argument = argv[7];
+        Altitude = atoi(Argument);
+        printf("Altitude: %d\n", Altitude);
+
+        core(IniPath, DataPath, OutPath, Station, Latitude, Longitude, Altitude);
+
         return 0;
 };
 

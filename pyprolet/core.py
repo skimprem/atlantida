@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import datetime as dt
 import mprolet as mprolet
-
+from pkg_resources import resource_filename
 
 class Prolet(object):
 
@@ -39,7 +39,7 @@ class Prolet(object):
             _type_: _description_
         """        
 
-        data = path.join('data', 'common')
+        data = resource_filename('pyprolet', 'data/common/')
 
         mprolet.routines.prolet(
             filini,
