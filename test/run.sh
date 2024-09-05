@@ -1,29 +1,38 @@
 #!/bin/bash
 
-# atlantida_ini=INI.txt
-# data=../pyprolet/data/
-# output=./
+config=atlantida.conf
+data=../pyprolet/data/
+output=./
+station=moscow
+latitude=55.8551
+longitude=37.5161
+altitude=153
+day=1
+month=2
+year=1986
+step=1.0
+days=1.0
 
-# ./atlantida \
-#     $atlantida_ini \
-#     $data \
-#     $output
+./atlantida \
+    $config \
+    $data \
+    $output \
+    $station \
+    $latitude \
+    $longitude \
+    $altitude \
+    $year \
+    $month \
+    $day \
+    $step \
+    $days
 
 wave="PROLET.GRW"
 prolet_ini="PROLET.INI"
 ocean=""
 seamer=""
 messages=""
-station="moscow"
-latitude="55.85510"
-longitude="37.51610"
-height="153.0"
-year="1986"
-month="2"
-day="1"
 unknown="0"
-dlit="1.0"
-step="1"
 ocnout="Y"
 grw="PROLET.GRW"
 common="../pyprolet/data/common/"
@@ -37,12 +46,12 @@ common="../pyprolet/data/common/"
     --station $station \
     --latitude $latitude \
     --longitude $longitude \
-    --height $height \
+    --height $altitude \
     --year $year \
     --month $month \
     --day $day \
     --unknown $unknown \
-    --dlit $dlit \
+    --dlit $days \
     --step $step \
     --ocnout $ocnout \
     --grw $grw \

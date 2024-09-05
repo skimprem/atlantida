@@ -5,7 +5,7 @@
       "name": "C/C++ Runner: Debug Session",
       "type": "cppdbg",
       "request": "launch",
-      "args": ["~/gitrepo/atlantida/test/atlantida.conf", "~/gitrepo/atlantida/pyprolet/data/", "~/gitrepo/atlantida/test/", "moscow", "55.8551", "37.5161", "153"],
+      "args": ["~/gitrepo/atlantida/test/atlantida.conf", "~/gitrepo/atlantida/pyprolet/data/", "~/gitrepo/atlantida/test/", "moscow", "55.8551", "37.5161", "153", "1986", "2", "1", "1.0", "1.0"],
       "stopAtEntry": false,
       "externalConsole": false,
       "cwd": "/home/roman/gitrepo/atlantida/src/",
