@@ -3,15 +3,15 @@
 config=atlantida.conf
 data=../pyprolet/data/
 output=./
-station=moscow
-latitude=55.8551
-longitude=37.5161
-altitude=153
-day=1
-month=2
-year=1986
+station=zven
+latitude=55.700
+longitude=36.758
+altitude=194
+day=29
+month=6
+year=2013
 step=1.0
-days=1.0
+days=2.0
 
 ./atlantida \
     $config \
@@ -28,22 +28,22 @@ days=1.0
     $days
 
 wave="PROLET.GRW"
-prolet_ini="PROLET.INI"
-ocean=""
-seamer=""
-messages=""
+prolet_ini="filini.ini"
+ocean="none"
+seamer="none"
+messages="none"
 unknown="0"
 ocnout="Y"
 grw="PROLET.GRW"
 common="../pyprolet/data/common/"
 
 ./prolet \
+    --name $station \
     --wave $wave \
     --ini $prolet_ini \
     --ocean $ocean \
     --seamer $seamer \
     --messages $messages \
-    --station $station \
     --latitude $latitude \
     --longitude $longitude \
     --height $altitude \

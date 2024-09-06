@@ -41,7 +41,7 @@ program main
          i = i + 1
          call get_command_argument(i, arg)
          messages = trim(adjustl(arg)) 
-      case('--station')
+      case('--name')
          i = i + 1
          call get_command_argument(i, arg)
          station = trim(adjustl(arg)) 
@@ -100,15 +100,45 @@ program main
       end select
    end do
 
-   files(1) = wave
-   files(2) = ocean
-   files(3) = seamer
-   files(4) = messages
-   initim(1) = year
-   initim(2) = month
-   initim(3) = day
-   initim(4) = unknown
+   ! files(1) = wave
+   ! files(2) = ocean
+   ! files(3) = seamer
+   ! files(4) = messages
+   files = (/wave, ocean, seamer, messages/)
+   initim = (/year, month, day, unknown/)
+   ! initim(1) = year
+   ! initim(2) = month
+   ! initim(3) = day
+   ! initim(4) = unknown
 
-   call prolet(ini, files, station, latitude, longitude, height, initim, dlit, step, ocnout, code, grw_filename, common_files_path)
+   print '(a, 1xa)', 'ini:', trim(ini)
+   print '(a, 4(1xa))', 'files:', trim(files(1)), trim(files(2)), trim(files(3)), trim(files(4))
+   print '(a, 1xa)', 'station:', trim(station)
+   print '(a, 1xf7.4)', 'latitude:', latitude
+   print '(a, 1xf7.4)', 'longitude:', longitude
+   print '(a, 1xf5.1)', 'height:', height
+   print '(a, 4(1xi4))', 'initim:', initim(1), initim(2), initim(3), initim(4)
+   print '(a, 1xf3.1)', 'dlit:', dlit
+   print '(a, 1xf3.1)', 'step:', step
+   print '(a, 1xa)', 'ocnout:', ocnout
+   print '(a, 1xi1)', 'code:', code
+   print '(a, 1xa)', 'grw_filename:', trim(grw_filename)
+   print '(a, 1xa)', 'common_files_path:', trim(common_files_path)
+
+   call prolet(&
+      ini, &
+      files, &
+      station, &
+      latitude, &
+      longitude, &
+      height, &
+      initim, &
+      dlit, &
+      step, &
+      ocnout, &
+      code, &
+      grw_filename, &
+      common_files_path &
+   )
 
 end program main

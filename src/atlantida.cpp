@@ -152,16 +152,12 @@ int delta(char config[], char data[], float LAT, float LONG, float ALT, int LAT_
         long double N11, N22, G;
         FILE *fp, *lp, *kf, *pr, *tst;
 
-        printf("delta program ...\n");
+        printf("start delta program ...");
 
         tst = fopen("PROLET.GRW", "w");
         if (tst == NULL)
         {
-                perror("Error opening file: ");
-        }
-        else
-        {
-                printf("File PROLET.GRW opened for writing\n");
+                perror("PROLET.GRW");
         };
 
         if (LAT >= 0)
@@ -852,10 +848,13 @@ int delta(char config[], char data[], float LAT, float LONG, float ALT, int LAT_
         }
         fclose(kf);
         fclose(tst);
+
+        printf(" done!\n");
+
         return 0;
 }
 
-int core(char config[], char data[], char output[], char station[], long double latitude, long double longitude, int alt, int YYYY, int MM, int DD, float STEP_MIN, int N_DAYS)
+int core(char config[], char data[], char output[], char station[], long double latitude, long double longitude, int alt, int YYYY, int MM, int DD, float STEP_MIN, float N_DAYS)
 {
 
         long double FUNCC, FUNCS, FUNCC_A, FUNCS_A, AMPL, AMPL_A, AMPL_SUM, FAZ, FAZ_A, FAZ_SUM, FAZG, CONST2;
@@ -873,7 +872,7 @@ int core(char config[], char data[], char output[], char station[], long double 
         int n; // degree of polinoms
         int i, ii, l, j, ppp, stch1, pw;
         int k, k1, s1, s2, s3, nn, stlen;
-        FILE *kpc, *kps, *fp, *lp, *tp, *ltdep, *ltmod, *tst, *fw, *pini, *rezdat, *rezprn, *rezdat1, *rezprn1, *kf;
+        FILE *kpc, *kps, *fp, *lp, *tp, *ltdep, *ltmod, *tst, *fw, *rezdat, *rezprn, *rezdat1, *rezprn1, *kf; //, *pini
 
         // Проверка существования INI.TXT
         if (access(config, 0) == -1)
@@ -1380,116 +1379,6 @@ int core(char config[], char data[], char output[], char station[], long double 
                 goto gg;
 
 rrrrr:;
-        //  PROLET.INI
-        if (ROWS_ROWS == 1 && (parameters[0] == 'G' || parameters[0] == '2' || parameters[0] == '3' || parameters[0] == '4' || parameters[0] == '5' || parameters[0] == '6' || parameters[0] == '7' || parameters[0] == '8' || parameters[0] == '9'))
-        {
-                pini = fopen("PROLET.INI", "w");
-                fprintf(pini, "PROLET.GRW\n");
-                fprintf(pini, "\n");
-                fprintf(pini, "\n");
-                fprintf(pini, "\n");
-
-                // for (i = 0; i <= stlen - 1; i++)
-                // {
-                //         if (i <= 11)
-                //                 fprintf(pini, "%c", station[i]);
-                // }
-                // if (stlen < 12)
-                // {
-                //         pnpn = 12 - stlen;
-                //         for (i = 1; i <= pnpn; i++)
-                //                 fprintf(pini, " ");
-                // }
-
-                fprintf(pini, "%c", station);
-
-                if (latitude < 0.0)
-                {
-                        if (latitude > -100.0 && latitude <= -10.0)
-                                fprintf(pini, "   %.5Lf", latitude);
-                        if (latitude > -10.0)
-                                fprintf(pini, "    %.5Lf", latitude);
-                }
-                if (latitude >= 0.0)
-                {
-                        if (latitude < 100.0 && latitude >= 10.0)
-                                fprintf(pini, "    %.5Lf", latitude);
-                        if (latitude < 10.0 && latitude >= 0.0)
-                                fprintf(pini, "     %.5Lf", latitude);
-                }
-                if (longitude < 0.0)
-                {
-                        if (longitude <= -100.0)
-                                fprintf(pini, "  %.5Lf", longitude);
-                        if (longitude > -100.0 && longitude <= -10.0)
-                                fprintf(pini, "   %.5Lf", longitude);
-                        if (longitude > -10.0)
-                                fprintf(pini, "    %.5Lf", longitude);
-                }
-                if (longitude >= 0.0)
-                {
-                        if (longitude >= 100.0)
-                                fprintf(pini, "   %.5Lf", longitude);
-                        if (longitude < 100.0 && longitude >= 10.0)
-                                fprintf(pini, "    %.5Lf", longitude);
-                        if (longitude < 10.0 && longitude >= 0.0)
-                                fprintf(pini, "     %.5Lf", longitude);
-                }
-                if (alt >= -9000 && alt <= -1000)
-                        fprintf(pini, " %.0Lf.", alt * dbl);
-                if (alt > -1000 && alt <= -100)
-                        fprintf(pini, "  %.0Lf.", alt * dbl);
-                if (alt > -100 && alt <= -10)
-                        fprintf(pini, "   %.0Lf.", alt * dbl);
-                if (alt > -10 && alt < 0)
-                        fprintf(pini, "    %.0Lf.", alt * dbl);
-                if (alt == 0)
-                        fprintf(pini, "     %.0Lf.", alt * dbl);
-                if (alt > 0 && alt < 10)
-                        fprintf(pini, "     %.0Lf.", alt * dbl);
-                if (alt >= 10 && alt < 100)
-                        fprintf(pini, "    %.0Lf.", alt * dbl);
-                if (alt >= 100 && alt < 1000)
-                        fprintf(pini, "   %.0Lf.", alt * dbl);
-                if (alt >= 1000)
-                        fprintf(pini, "  %.0Lf.", alt * dbl);
-                fprintf(pini, "\n");
-                fprintf(pini, "%d", YYYY);
-                if (MM >= 10)
-                        fprintf(pini, " %d", MM);
-                if (MM < 10)
-                        fprintf(pini, " 0%d", MM);
-                if (DD >= 10)
-                        fprintf(pini, " %d", DD);
-                if (DD < 10)
-                        fprintf(pini, " 0%d", DD);
-                fprintf(pini, " 00 ");
-                if (N_DAYS >= 1000)
-                        fprintf(pini, "%.0f.", N_DAYS);
-                if (N_DAYS >= 100 && N_DAYS < 1000)
-                        fprintf(pini, " %.0f.", N_DAYS);
-                if (N_DAYS >= 10 && N_DAYS < 100)
-                        fprintf(pini, "  %.0f.", N_DAYS);
-                if (N_DAYS > 0 && N_DAYS < 10)
-                        fprintf(pini, "   %.0f.", N_DAYS);
-                if (STEP_MIN >= 1000)
-                        fprintf(pini, "  %.0f", STEP_MIN);
-                if (STEP_MIN >= 100 && STEP_MIN < 1000)
-                        fprintf(pini, "   %.0f", STEP_MIN);
-                if (STEP_MIN >= 10 && STEP_MIN < 100)
-                        fprintf(pini, "    %.0f", STEP_MIN);
-                if (STEP_MIN > 0 && STEP_MIN < 10)
-                        fprintf(pini, "     %.0f", STEP_MIN);
-                if (OL == 'Y')
-                        fprintf(pini, " Y");
-                if (OL == 'N')
-                        fprintf(pini, " N");
-                if (parameters[0] == 'G')
-                        fprintf(pini, " 0");
-                else
-                        fprintf(pini, " %c", parameters[0]);
-                fclose(pini);
-        }
         if (OL == 'N')
                 goto ppppp;
 
@@ -1515,12 +1404,11 @@ ppppp:;
                 goto ffg;
 
         stch1 = 0;
-        printf(" OCEAN EFFECT CALCULATION:\n");
-        printf("\n");
+        printf("Ocean effect calculation ...");
         // CYCLE BY WAVES
         for (ii = 1; ii <= 20; ii++)
         {
-                printf("%d", ii);
+                // printf("%d", ii);
                 ww = 0; // ww1;
                 if (CSR3 == 1)
                 {
@@ -2116,7 +2004,7 @@ ppppp:;
                 if (FES2014 == 1)
                 {
                         latitude = latitude;
-                        printf("FES2014");
+                        // printf("FES2014");
                         if (w3 == 1 && ii == 3)
                         {
                                 sprintf(fullpath, "%s%s", data, "FES2014/FES2014_K1_CS_Pn1120.txt");
@@ -2600,7 +2488,7 @@ ppppp:;
                 if (ww == 1)
                 {
                         stch1 = stch1 + 1;
-                        printf(" WAVE %d from %d\r", stch1, nwave);
+                        // printf(" WAVE %d from %d\r", stch1, nwave);
                 }
                 if (ww == 0)
                         goto f;
@@ -3551,6 +3439,9 @@ ppppp:;
 
         f:;
         }
+
+        printf(" done!\n");
+
         // FIN CYCLE BY WAVES
 
         if (RW == 'Y')
@@ -3559,12 +3450,12 @@ ppppp:;
         fclose(lp);
 ffg:;
 
-        if (ROWS_ROWS == 1 && parameters[0] == 'G')
-        {
-                printf("\n");
-                printf("\n");
-                printf("ROWS calculation. Please wait.");
-        }
+        // if (ROWS_ROWS == 1 && parameters[0] == 'G')
+        // {
+        //         printf("\n");
+        //         printf("\n");
+        //         printf("ROWS calculation. Please wait.");
+        // }
 
 gg:;
 
