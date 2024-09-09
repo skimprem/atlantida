@@ -10,6 +10,7 @@
 // #include"def.c"
 #include <stdio.h>
 #include <math.h>
+#include <pybind11/pybind11.h>
 // #include <cmath>
 #include <time.h>
 #ifdef _WIN32
@@ -4502,4 +4503,10 @@ void print_char_array(char *arr, int N)
         for (i = 0; i < N; i++)
                 printf("%c", *arr++);
         printf("\n");
+}
+
+PYBIND11_MODULE(atlantida, m) {
+    m.doc() = "atlantida"; // optional module docstring
+
+    m.def("core", &core, "waves");
 }
