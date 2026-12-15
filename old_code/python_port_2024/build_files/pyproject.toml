@@ -1,0 +1,22 @@
+[build-system]
+build-backend = 'mesonpy'
+requires = ['meson-python', 'numpy', 'pandas', 'requests', 'setuptools']
+
+[project]
+name = 'mprolet'
+dynamic = ['version']
+dependencies = [
+  'numpy',
+  'pandas',
+  'requests',
+]
+description = 'A Python module and wrapper for Prolet to compute gravitational tides on Earth'
+readme = 'README.md'
+requires-python = '>=3.12'
+license = {file = 'LICENSE'}
+authors = [
+  {name = 'Roman Sermiagin', email = 'roman.sermiagin@gmail.com'},
+]
+
+[project.urls]
+Repository = 'https://github.com/skimprem/atlantida'
