@@ -1,48 +1,56 @@
-NAME = prolet
+# Command line programs (the Python modules are built by meson, see docs/en/user-guide.md).
+#   make            build/atlantida and build/prolet
+#   make check      regression test against tests/regression/reference
+#   make check-python  the same through the Python modules (PYMOD = directory
+#                   with atlantida*.so and mprolet*.so, default builddir)
+#   make original   the original programs (old_code/) in build/original/
 
-ATLANTIDA = atlantida
+# make has built-in defaults for CXX and FC (FC = f77): replace them unless
+# given by the user
+ifeq ($(origin CXX),default)
+CXX      := g++
+endif
+ifeq ($(origin FC),default)
+FC       := gfortran
+endif
+BUILD    := build
+# -ffp-contract=off: no FMA contraction, the results are reproduced bit for bit
+# (override: the required flags are kept when CXXFLAGS/FFLAGS are given on
+# the command line, e.g. make CXXFLAGS="-O0 -g")
+CXXFLAGS ?= -O2
+override CXXFLAGS += -std=c++17 -ffp-contract=off -pthread -Wall -Wextra
+FFLAGS   ?= -O2
+override FFLAGS   += -ffp-contract=off
 
-#ifeq ($(OS),Windows_NT)
-#	FC = ifort
-#	EXE = $(NAME).exe
-#	OBJ = obj
-#else
-	FC = gfortran
-	EXE = $(NAME)
-	OBJ = o
-#endif
+ATL_SRC  := $(addprefix src/atlantida/,atlantida.cpp config.cpp delta.cpp synthesis.cpp tables.cpp textio.cpp main.cpp)
+ATL_HDR  := $(wildcard src/atlantida/*.hpp)
+# order matters: modules before their users
+PRO_SRC  := $(addprefix src/prolet/,errors.f90 text.f90 time.f90 eterna.f90 wave_groups.f90 prolet.f90 main.f90)
 
-SRC = ./src/
-BUILD = ./test/
-FFLAGS = #-fdollar-ok -fbounds-check #-std=f2003
+all: $(BUILD)/atlantida $(BUILD)/prolet
 
+$(BUILD)/atlantida: $(ATL_SRC) $(ATL_HDR) | $(BUILD)
+	$(CXX) $(CXXFLAGS) -Isrc/atlantida $(ATL_SRC) -o $@
 
-all: prolet  atlantida
-	rm -rf *.$(OBJ) *.mod
+$(BUILD)/prolet: $(PRO_SRC) | $(BUILD)
+	mkdir -p $(BUILD)/prolet-obj
+	$(FC) $(FFLAGS) -J$(BUILD)/prolet-obj $(PRO_SRC) -o $@
 
-prolet: $(SRC)mprolet.f90 
-	$(FC) $(FFLAGS) -c $(SRC)mprolet.f90
-	$(FC) $(FFLAGS) -c $(SRC)main.f90
-	$(FC) $(FFLAGS) *.$(OBJ) -o $(BUILD)$(EXE)
+$(BUILD):
+	mkdir -p $@
 
-atlantida:	$(SRC)atlantida.cpp
-	gcc -g $(SRC)atlantida.cpp -lm -o $(BUILD)$(ATLANTIDA)
-	rm -rf $(SRC)*.$(OBJ)
+check: all
+	python3 tests/regression/check.py --atlantida $(BUILD)/atlantida --prolet $(BUILD)/prolet
 
-# mkdir:
-# 	mkdir -p $(BUILD)
+PYMOD ?= builddir
+check-python:
+	PYTHONPATH=$(PYMOD):. python3 tests/regression/check_python.py
+	PYTHONPATH=$(PYMOD):. python3 tests/regression/check_api.py
 
-ifort: FC = ifort
-ifort: all
-
-# gfortran: FC = gfortran
-# gfortran: all
-
-debug: FFLAGS := $(FLAGS) -g
-debug: all
+original:
+	sh tests/regression/build_original.sh $(BUILD)/original
 
 clean:
-	rm -rf *.$(OBJ) *.mod $(EXE)
+	rm -rf $(BUILD)/atlantida $(BUILD)/prolet $(BUILD)/prolet-obj $(BUILD)/original
 
-dataclean:
-	rm -rf *.DAT *.PRN fort.*
+.PHONY: all check check-python original clean

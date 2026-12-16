@@ -1,4 +1,9 @@
 #!/bin/bash
+# Example: ocean loading + delta-factors (atlantida), then tidal prediction
+# (prolet).  Build the programs first:  make   (in the repository root)
+set -e
+cd "$(dirname "$0")"
+bin=../build
 
 config=atlantida.conf
 data=../pyprolet/data/
@@ -13,46 +18,23 @@ year=2013
 step=1.0
 days=2.0
 
-./atlantida \
-    $config \
-    $data \
-    $output \
-    $station \
-    $latitude \
-    $longitude \
-    $altitude \
-    $year \
-    $month \
-    $day \
-    $step \
-    $days
+$bin/atlantida $config $data $output $station $latitude $longitude $altitude \
+    $year $month $day $step $days
 
-wave="PROLET.GRW"
-prolet_ini="filini.ini"
-ocean="none"
-seamer="none"
-messages="none"
-unknown="0"
-ocnout="Y"
-grw="PROLET.GRW"
-common="../pyprolet/data/common/"
-
-./prolet \
+$bin/prolet \
     --name $station \
-    --wave $wave \
-    --ini $prolet_ini \
-    --ocean $ocean \
-    --seamer $seamer \
-    --messages $messages \
+    --wave PROLET.GRW \
+    --ini filini.ini \
     --latitude $latitude \
     --longitude $longitude \
     --height $altitude \
     --year $year \
     --month $month \
     --day $day \
-    --unknown $unknown \
+    --unknown 0 \
     --dlit $days \
     --step $step \
-    --ocnout $ocnout \
-    --grw $grw \
-    --common $common
+    --ocnout Y \
+    --code 0 \
+    --grw PROLET.GRW \
+    --common ../pyprolet/data/common/

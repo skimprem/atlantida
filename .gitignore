@@ -9,3 +9,15 @@
 *.PRN
 build/atlantida/ATLANTIDA_V3.1_2020/
 .vscode/
+# build products of the new sources
+/build/atlantida
+/build/prolet
+/build/prolet-obj/
+/build/original/
+*.so
+__pycache__/
+# written by prolet into the working directory
+filini.ini
+OCEAN_LOAD.txt
+# reference outputs of the regression test (*.GRW and *.DAT are ignored above)
+!/tests/regression/reference/*/*

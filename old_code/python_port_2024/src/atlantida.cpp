@@ -1138,18 +1138,16 @@ int core(char config[], char data[], char output[], char station[], long double 
                 if (PREM == 1)
                 {
                         sprintf(fullpath, "%s%s", data, "DELTA_LAT/PREM_koef.txt");
-                        kf = fopen(fullpath, "r");
                 }
                 if (IASP == 1)
                 {
                         sprintf(fullpath, "%s%s", data, "DELTA_LAT/IASP_koef.txt");
-                        kf = fopen(fullpath, "r");
                 }
                 if (AK15 == 1)
                 {
                         sprintf(fullpath, "%s%s", data, "/DELTA_LAT/IASP_koef.txt");
-                        kf = fopen(fullpath, "r");
                 }
+                kf = fopen(fullpath, "r");
 
                 for (i = 1; i <= 62; i++)
                 {

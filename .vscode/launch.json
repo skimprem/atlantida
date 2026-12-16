@@ -2,14 +2,17 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "C/C++ Runner: Debug Session",
+      // Build with debug info first:  make -B CXXFLAGS="-O0 -g" build/atlantida
+      "name": "atlantida: debug (build/atlantida)",
       "type": "cppdbg",
       "request": "launch",
-      "args": ["~/gitrepo/atlantida/test/atlantida.conf", "~/gitrepo/atlantida/pyprolet/data/", "~/gitrepo/atlantida/test/", "moscow", "55.8551", "37.5161", "153", "1986", "2", "1", "1.0", "1.0"],
+      "program": "${workspaceFolder}/build/atlantida",
+      "args": ["${workspaceFolder}/test/atlantida.conf", "${workspaceFolder}/pyprolet/data/",
+               "${workspaceFolder}/test/out/", "moscow", "55.8551", "37.5161", "153",
+               "1986", "2", "1", "1.0", "1.0"],
       "stopAtEntry": false,
       "externalConsole": false,
-      "cwd": "/home/roman/gitrepo/atlantida/src/",
-      "program": "/home/roman/gitrepo/atlantida/test/atlantida",
+      "cwd": "${workspaceFolder}",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [
@@ -17,7 +20,7 @@
           "description": "Enable pretty-printing for gdb",
           "text": "-enable-pretty-printing",
           "ignoreFailures": true
-        },
+        }
       ]
     }
   ]
