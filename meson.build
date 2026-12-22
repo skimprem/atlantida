@@ -10,6 +10,26 @@ project('atlantida', 'c', 'cpp', 'fortran',
 fp_args = ['-ffp-contract=off']
 add_project_arguments(fp_args, language : ['c', 'cpp', 'fortran'])
 
+# Windows: only GCC (MinGW-w64) has the 80-bit long double and gfortran.  The
+# GCC runtime (libgfortran, libstdc++, libgcc, libwinpthread, libquadmath) is
+# linked statically: Python does not look for the DLLs of extension modules in
+# PATH, and the package must work where GCC is not installed.
+link_args = []
+mprolet_kwargs = {}
+if host_machine.system() == 'windows'
+  foreach lang : ['c', 'cpp', 'fortran']
+    if meson.get_compiler(lang).get_id() != 'gcc'
+      error('Windows: GCC (MinGW-w64, UCRT) is required, found "@0@" for @1@; set CC=gcc, CXX=g++, FC=gfortran'.format(
+        meson.get_compiler(lang).get_id(), lang))
+    endif
+  endforeach
+  # printf/scanf of MinGW-w64, not of UCRT: %Lf is the 80-bit long double
+  add_project_arguments('-D__USE_MINGW_ANSI_STDIO=1', language : ['c', 'cpp'])
+  link_args = ['-static']
+  # linked by gfortran: it adds libquadmath, which the static libgfortran needs
+  mprolet_kwargs = {'link_language' : 'fortran'}
+endif
+
 py = import('python').find_installation(pure : false)
 py_dep = py.dependency()
 threads_dep = dependency('threads')
@@ -32,6 +52,7 @@ py.extension_module('atlantida',
   atlantida_lib_src + files('src/atlantida/python.cpp'),
   include_directories : include_directories(pybind11_inc, 'src/atlantida'),
   dependencies : [py_dep, threads_dep],
+  link_args : link_args,
   install : true,
 )
 
@@ -65,6 +86,8 @@ py.extension_module('mprolet',
   prolet_src + [mprolet_wrappers, incdir_f2py / 'fortranobject.c'],
   include_directories : include_directories(incdir_numpy, incdir_f2py),
   dependencies : py_dep,
+  link_args : link_args,
+  kwargs : mprolet_kwargs,
   install : true,
 )
 
@@ -78,4 +101,6 @@ py.install_sources(
   'pyprolet/core.py',
   subdir : 'pyprolet',
 )
-install_subdir('pyprolet/data', install_dir : py.get_install_dir() / 'pyprolet')
+if get_option('data')
+  install_subdir('pyprolet/data', install_dir : py.get_install_dir() / 'pyprolet')
+endif

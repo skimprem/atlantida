@@ -16,6 +16,7 @@ The data files (pyprolet/data) are installed with the package; another data
 directory can be given with ``data=``.
 """
 import datetime as dt
+import os
 from importlib import resources
 from pathlib import Path
 
@@ -39,11 +40,27 @@ class ProletError(RuntimeError):
         self.code = code
 
 
+def fortran_text(text, path=False) -> bytes:
+    """A string for a CHARACTER argument of mprolet: f2py itself accepts only
+    ASCII str.  Fortran opens files with the ANSI functions on Windows, so a
+    path must be representable in the code page of the system there."""
+    if isinstance(text, bytes):
+        return text
+    text = str(text)
+    if os.name != "nt":
+        return os.fsencode(text)
+    try:
+        return text.encode("mbcs", "strict" if path else "replace")
+    except UnicodeEncodeError:
+        raise ValueError("PROLET cannot open this path (characters outside the Windows "
+                         f"code page): {text}") from None
+
+
 def fortran_names(names):
     """File names for the argument FILNAM (CHARACTER(48) array) of
     mprolet.routines.prolet, padded with blanks: f2py pads with NUL bytes,
     which then appear in RESULTS.PRN."""
-    return [str(n)[:48].ljust(48) for n in names]
+    return [fortran_text(n)[:48].ljust(48) for n in names]
 
 
 def check_prolet():
@@ -51,7 +68,7 @@ def check_prolet():
     code, message = mprolet.routines.last_error()
     if code:
         if isinstance(message, (bytes, bytearray)):
-            message = message.decode("latin-1")
+            message = message.decode("mbcs" if os.name == "nt" else "utf-8", "replace")
         raise ProletError(int(code), str(message).strip())
 
 
@@ -98,8 +115,10 @@ class Prolet:
 
         Raises ProletError on errors (an incomplete RESULTS.DAT is deleted)."""
         self.ocnout = ocnout
-        mprolet.routines.prolet(filini, fortran_names(filnam), station_name, latitude, longitude, height,
-                                initim, dlit, step, ocnout, kod, grw, self.common)
+        mprolet.routines.prolet(fortran_text(filini), fortran_names(filnam),
+                                fortran_text(station_name), latitude, longitude, height,
+                                initim, dlit, step, ocnout, kod, fortran_text(grw, path=True),
+                                fortran_text(self.common, path=True))
         check_prolet()
         return True
 

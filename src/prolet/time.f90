@@ -151,6 +151,7 @@ SUBROUTINE UTC2TDT (CMOM,DTA,YYYYMMDD,MUTC,LP, common_files_path)
 !           CORRECTION  DTA FROM THE TABLE
    IF (CMOM.GT.DT_MOM(DT_N)) THEN
       DTA = DT_Y(DT_N)
+      YYYYMMDD = DT_MOM(DT_N)       ! the original left it undefined here
       IF (.NOT. DT_WARNED) THEN
          DT_WARNED = .TRUE.
          WRITE (LP,"('//**** It is time to UPDATE  DELTA_T.dat'//)")

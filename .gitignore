@@ -15,6 +15,7 @@ build/atlantida/ATLANTIDA_V3.1_2020/
 /build/prolet-obj/
 /build/original/
 *.so
+*.pyd
 __pycache__/
 # written by prolet into the working directory
 filini.ini

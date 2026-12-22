@@ -173,6 +173,7 @@ CALL CHTIM (CMOMINIT,CHARN,ERROR,JD45,IDUMMY4,TIMSTA)
 TIM0 = GETTIM0 (CHART,TIMSTA,L0,BLANK4)  ! TIM0 at New Year moment
 CALL UTC2TDT (CMOMINIT(1:9),DTA0,YYYYMMDD,MUTC,LP, common_files_path)
 IF (FAILED()) GOTO 900
+DTA = DTA0
 ! JDINIT - Julian date for initial epoch
 CALL CMOMJDAY (CMOMINIT,JDINIT)
 ! Tidal force development from tidal potential development

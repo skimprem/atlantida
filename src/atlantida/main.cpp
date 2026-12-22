@@ -3,13 +3,33 @@
 //             YEAR MONTH DAY STEP_MIN DAYS [--threads N] [--quiet]
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <string>
 #include <vector>
 
 #include "atlantida.hpp"
 
+#ifdef _WIN32
+#include <filesystem>
+#include <windows.h>
+#include <shellapi.h>
+#endif
+
 namespace {
+
+// Arguments in UTF-8, as run() expects them.  On Windows argv is in the ANSI
+// code page, while std::filesystem::path takes char strings as UTF-8.
+std::vector<std::string> arguments(int argc, char* argv[]) {
+#ifdef _WIN32
+    int n = 0;
+    if (wchar_t** w = CommandLineToArgvW(GetCommandLineW(), &n)) {
+        std::vector<std::string> args;
+        for (int i = 0; i < n; ++i) args.push_back(std::filesystem::path(w[i]).string());
+        LocalFree(w);
+        return args;
+    }
+#endif
+    return std::vector<std::string>(argv, argv + argc);
+}
 
 void usage() {
     std::fprintf(stderr,
@@ -50,12 +70,13 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> pos;
     std::string threads = "0";
     atlantida::Options options;
-    for (int i = 1; i < argc; ++i) {
-        if (!std::strcmp(argv[i], "--quiet")) options.verbose = false;
-        else if (!std::strcmp(argv[i], "--emulate-original-bugs")) options.emulate_original_bugs = true;
-        else if (!std::strcmp(argv[i], "--threads") && i + 1 < argc) threads = argv[++i];
-        else if (!std::strcmp(argv[i], "-h") || !std::strcmp(argv[i], "--help")) return usage(), 0;
-        else pos.push_back(argv[i]);
+    const std::vector<std::string> args = arguments(argc, argv);
+    for (size_t i = 1; i < args.size(); ++i) {
+        if (args[i] == "--quiet") options.verbose = false;
+        else if (args[i] == "--emulate-original-bugs") options.emulate_original_bugs = true;
+        else if (args[i] == "--threads" && i + 1 < args.size()) threads = args[++i];
+        else if (args[i] == "-h" || args[i] == "--help") return usage(), 0;
+        else pos.push_back(args[i]);
     }
     if (pos.size() != 12) return usage(), 2;
 

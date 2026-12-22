@@ -33,7 +33,7 @@ import atlantida as _atlantida
 import mprolet
 
 from .config import AtlantidaConfig
-from .core import check_prolet, data_dir, fortran_names
+from .core import check_prolet, data_dir, fortran_names, fortran_text
 
 __all__ = ["atlantida", "prolet", "predict", "LoadResult", "TideResult", "PredictResult",
            "parse_start", "PROLET_COMPONENTS"]
@@ -235,7 +235,7 @@ def prolet(grw, *, latitude, longitude, height=0.0, start, days=1.0, step=60,
     grw = Path(grw).resolve()
     if not grw.is_file():
         raise ValueError(f"file not found: {grw}")
-    common = _data(data) / "common"
+    common = _data(data).absolute() / "common"
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     ocnout = "Y" if ocean else "N"
@@ -246,9 +246,10 @@ def prolet(grw, *, latitude, longitude, height=0.0, start, days=1.0, step=60,
         try:
             mprolet.routines.prolet("",  # filini: not used
                                     fortran_names([grw.name, "none", "none", "none"]),
-                                    str(station), float(latitude), float(longitude),
+                                    fortran_text(station), float(latitude), float(longitude),
                                     float(height), initim, days, float(step), ocnout, kod,
-                                    str(grw), f"{common}/")
+                                    fortran_text(grw, path=True),
+                                    fortran_text(f"{common}/", path=True))
             check_prolet()
             data_ = mprolet.inout.prdata.copy()
             times = mprolet.inout.date_time.copy()

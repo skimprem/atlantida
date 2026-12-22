@@ -80,8 +80,9 @@ meson.build, pyproject.toml   сборка пакета Python
 | `make check` | регрессионный тест консольных программ |
 | `make check-python PYMOD=builddir` | регрессионный тест модулей и функций Python |
 | `make original` | оригинальные программы в `build/original/` |
-| `meson setup builddir && ninja -C builddir` | модули `atlantida*.so`, `mprolet*.so` |
+| `meson setup builddir && ninja -C builddir` | модули `atlantida*.so`, `mprolet*.so` (Windows: `*.pyd`) |
 | `pip install .` | пакет целиком (meson-python) |
+| `pip install . -Csetup-args=-Ddata=false` | пакет без данных (опция `data` в `meson_options.txt`) |
 
 Обязательные флаги: `-ffp-contract=off` для C, C++ и Fortran (задан в
 `Makefile` и `meson.build`). Флаги `-ffast-math` и `-Ofast` запрещены
@@ -92,6 +93,28 @@ meson.build, pyproject.toml   сборка пакета Python
 модули Fortran компилируются как обычные исходники в той же библиотеке.
 Порядок файлов в `meson.build` и `Makefile` важен:
 `errors → text → time → eterna → wave_groups → prolet`.
+
+### Windows
+
+Собирается GCC из WinLibs (MinGW-w64, UCRT); команды те же, вместо `make` —
+`mingw32-make` (`sh` не нужен, кроме `make original`, который в Windows не
+проверялся). Отличия, все под условием Windows:
+
+* **Компилятор.** `meson.build` останавливает сборку, если выбран не GCC.
+* **Статическая компоновка** (`-static`). Python не ищет DLL модулей
+  расширения в `PATH`, поэтому с динамической `libgfortran-5.dll` модуль не
+  загружается, даже если GCC есть в `PATH`. `mprolet` компонует gfortran
+  (`link_language`): он добавляет `libquadmath`, которая нужна статической
+  `libgfortran`.
+* **`__USE_MINGW_ANSI_STDIO=1`.** `printf` и `scanf` берутся из MinGW-w64, где
+  `%Lf` — 80-битный `long double`; в UCRT это `double`.
+* **Пути.** `std::filesystem::path` хранит `wchar_t`, файлы открывает
+  `_wfopen`. Строки `char` в C++ — UTF-8 (`main.cpp` получает аргументы через
+  `GetCommandLineW`). Fortran открывает файлы функциями ANSI, поэтому
+  `core.fortran_text` кодирует пути в кодовую страницу системы.
+
+Побитовое совпадение проверено: 19 из 19 сценариев для консольных программ и
+для модулей Python 3.12 и 3.14 с эталонами, полученными на Linux.
 
 ## 4. ATLANTIDA (C++)
 
@@ -244,7 +267,9 @@ tests/regression/
 ```
 
 * `PROLET.GRW` сравнивается побайтово, `RESULTS.DAT` — побайтово, кроме
-  второй строки (время запуска).
+  второй строки (время запуска). Концы строк CRLF и LF при этом считаются
+  равными: в Windows CRLF пишут программы и подставляет git
+  (`core.autocrlf`).
 * По умолчанию проверка включает эмуляцию ошибок оригинала. Опция
   `check.py --fixed` запускает исправленный вариант: тогда должны отличаться
   ровно сценарии с PREM и сценарии G без широтной зависимости.

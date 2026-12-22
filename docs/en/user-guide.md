@@ -61,7 +61,7 @@ The following **components** are computed (the units are the same in
 
 ### Requirements
 
-* Linux or another system on x86-64: the computations use the 80-bit
+* Linux, Windows (GCC of MinGW-w64, see below) or another system on x86-64: the computations use the 80-bit
   `long double`, on which the bit-for-bit reproducibility depends;
 * g++ with C++17 and gfortran;
 * Python ≥ 3.12 with `numpy`, `pandas`; for building also `meson-python`,
@@ -88,6 +88,39 @@ To build the modules without installing them:
 meson setup builddir && ninja -C builddir
 PYTHONPATH=builddir:. python -m pyprolet --help
 ```
+
+To install without copying the data, switch them off with a build option and
+give the directory yourself:
+
+```sh
+pip install . -Csetup-args=-Ddata=false
+pyprolet predict ... --data /path/to/data
+```
+
+### Windows
+
+GCC with the 80-bit `long double` and gfortran are required. MSVC does not
+work: its `long double` is `double`, and it has no Fortran compiler. Tested
+with WinLibs (POSIX, UCRT), GCC 16.2, and Python 3.12 and 3.14:
+
+```powershell
+winget install BrechtSanders.WinLibs.POSIX.UCRT    # then open a new terminal
+pip install .
+```
+
+* GCC is needed only for building. Its libraries are linked statically into
+  the modules, and the installed package works without GCC in `PATH`.
+* If another compiler is installed, meson may choose it; the build then stops
+  with the message `GCC … is required`. Set `CC=gcc`, `CXX=g++`,
+  `FC=gfortran`.
+* Without installing: `meson setup builddir; ninja -C builddir`, then
+  `$env:PYTHONPATH = "builddir;."; python -m pyprolet --help`.
+* The command line programs are built by `mingw32-make` (part of WinLibs).
+* Paths may contain non-Latin letters and spaces. PROLET opens files with the
+  ANSI functions, so the paths of `PROLET.GRW` and of the data must consist of
+  characters of the system code page; otherwise `ValueError` is raised.
+* The text files of the results have CRLF line ends. The numbers are the same
+  as on Linux.
 
 ### Command line programs
 
@@ -218,6 +251,15 @@ comparison with other software.
 frequency range, delta-factor and phase shift. The band `band` (default
 0–3.94 cycles/day) selects the groups written. Its limits are widened to the
 group boundaries. Ocean loading waves outside the band are excluded.
+
+**Groups of ETERNA and ETGTAB (g9).** PROLET multiplies all waves of a group
+by the same delta-factor. ETERNA and ETGTAB assign it to the main wave and
+multiply it, for the other waves of the group, by the ratio of the model
+factors (waves of degree 3 and 4, the resonance near K1). An `etgtab.ini` with
+14 wide groups copied to `PROLET.GRW` as it is therefore differs from g9 by up
+to 0.4 µGal. To repeat g9, the wide groups have to be split into parts with
+converted factors; the difference is then within 0.01 µGal. The tables of
+ATLANTIDA itself are not affected: such waves have their own groups there.
 
 The options `groups` and `ocean_load` include the groups and the ocean part
 in `PROLET.GRW`. At least one of them must be on; a prediction needs the
@@ -371,7 +413,9 @@ The result `TideResult`:
 
 PROLET writes its files to the current directory, so `prolet()` changes to
 `output` during the call. Concurrent calls from several threads run one at
-a time.
+a time. All threads of the process see the change of the current directory,
+so in a multi-threaded program give `output`, `data` and the paths of your own
+files as absolute paths, and a separate `output` directory to every call.
 
 ### `pyprolet.predict(config=None, *, latitude, longitude, start, ...) → PredictResult`
 
@@ -606,6 +650,9 @@ build/prolet --name STATION --latitude LAT --longitude LON --height ALT \
 * Bit-for-bit agreement with the original is guaranteed only on x86-64
   (80-bit `long double`) and with `-ffp-contract=off`; `-ffast-math` must not
   be used.
+* Sign: `total`, `body`, `ocean` are the effect on gravity (plus is an
+  increase). The correction of a measurement has the opposite sign. The pole
+  tide is not included.
 * The prediction starts at a whole hour; the step divides a day or is a
   multiple of a day.
 * The component `T` gives no `PROLET.GRW`; the grid is for G and 2 only.
