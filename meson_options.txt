@@ -1,0 +1,2 @@
+option('data', type : 'boolean', value : true,
+       description : 'install pyprolet/data (about 1 GB); false: give the directory with --data / data=')

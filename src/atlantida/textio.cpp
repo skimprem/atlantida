@@ -23,7 +23,12 @@ static_assert(sizeof(long double) >= 10 && __LDBL_MANT_DIG__ == 64,
 namespace atlantida {
 
 File open_file(const fs::path& path, const char* mode) {
+#ifdef _WIN32
+    // path is wchar_t there; the ANSI fopen would lose non-Latin names
+    std::FILE* f = _wfopen(path.c_str(), std::wstring(mode, mode + std::strlen(mode)).c_str());
+#else
     std::FILE* f = std::fopen(path.c_str(), mode);
+#endif
     if (!f)
         throw Error("cannot open " + path.string() + ": " + std::strerror(errno));
     return File(f);

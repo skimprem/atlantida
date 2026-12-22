@@ -93,6 +93,11 @@ two bugs can be switched back on with `--emulate-original-bugs`
     nearest valid one, so the user got a prediction with another step.
 11. `RESULTS.PRN` names the output file `RESULTS.DAT`; before, it showed the
     third element of `filnam` (`none` in the 2024 port).
+12. **Dates after the end of the table `Delta_T.dat` (after June 2017).** The
+    limit `YYYYMMDD` was not set in this case, and the ΔT correction in the
+    loop could stay uninitialised. The prediction was then shifted by about
+    69 s (up to 0.3 µGal), at random from run to run. The original has the
+    same bug. The references (2013) are not affected by the fix.
 
 ## New features
 
@@ -103,6 +108,11 @@ two bugs can be switched back on with `--emulate-original-bugs`
 * Multithreaded ATLANTIDA (`--threads`).
 * Regression tests against the results of the original (`make check`,
   `make check-python`).
+* Building and running on Windows (GCC of MinGW-w64) with the same results; the
+  build option `data=false`: installation without the data.
+* Station names and paths with non-ASCII characters (`UnicodeEncodeError` on
+  any system before); a relative `data` path in `pyprolet.prolet()` (it was
+  taken relative to `output` before).
 
 ## Performance
 

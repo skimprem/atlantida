@@ -81,8 +81,9 @@ meson.build, pyproject.toml   building the Python package
 | `make check` | regression test of the command line programs |
 | `make check-python PYMOD=builddir` | regression test of the Python modules and functions |
 | `make original` | the original programs in `build/original/` |
-| `meson setup builddir && ninja -C builddir` | modules `atlantida*.so`, `mprolet*.so` |
+| `meson setup builddir && ninja -C builddir` | modules `atlantida*.so`, `mprolet*.so` (Windows: `*.pyd`) |
 | `pip install .` | the whole package (meson-python) |
+| `pip install . -Csetup-args=-Ddata=false` | the package without the data (option `data` in `meson_options.txt`) |
 
 Required flag: `-ffp-contract=off` for C, C++ and Fortran (set in `Makefile`
 and `meson.build`). `-ffast-math` and `-Ofast` are forbidden (section 7).
@@ -91,6 +92,30 @@ The `mprolet` module: f2py processes only `src/prolet/prolet.f90`, i.e. the
 modules `inout` and `routines`. The other Fortran modules are compiled as
 ordinary sources into the same library. The file order in `meson.build` and
 `Makefile` matters: `errors → text → time → eterna → wave_groups → prolet`.
+
+### Windows
+
+Built by the GCC of WinLibs (MinGW-w64, UCRT); the commands are the same, with
+`mingw32-make` for `make` (`sh` is not needed, except for `make original`,
+which has not been tested on Windows). The differences, all conditional on
+Windows:
+
+* **Compiler.** `meson.build` stops the build if the compiler is not GCC.
+* **Static linking** (`-static`). Python does not look for the DLLs of
+  extension modules in `PATH`, so with the dynamic `libgfortran-5.dll` the
+  module does not load even when GCC is in `PATH`. `mprolet` is linked by
+  gfortran (`link_language`): it adds `libquadmath`, which the static
+  `libgfortran` needs.
+* **`__USE_MINGW_ANSI_STDIO=1`.** `printf` and `scanf` are those of MinGW-w64,
+  where `%Lf` is the 80-bit `long double`; in UCRT it is `double`.
+* **Paths.** `std::filesystem::path` holds `wchar_t`, files are opened by
+  `_wfopen`. `char` strings in C++ are UTF-8 (`main.cpp` takes the arguments
+  from `GetCommandLineW`). Fortran opens files with the ANSI functions, so
+  `core.fortran_text` encodes the paths in the system code page.
+
+Bit-for-bit agreement is verified: 19 of 19 cases for the command line
+programs and for the modules of Python 3.12 and 3.14, with the references
+produced on Linux.
 
 ## 4. ATLANTIDA (C++)
 
@@ -243,7 +268,9 @@ tests/regression/
 ```
 
 * `PROLET.GRW` is compared byte for byte, `RESULTS.DAT` byte for byte
-  except for the second line (time of the run).
+  except for the second line (time of the run). CRLF and LF line ends are
+  taken as equal: on Windows CRLF is written by the programs and inserted by
+  git (`core.autocrlf`).
 * By default the check emulates the bugs of the original. `check.py --fixed`
   runs the fixed version: exactly the PREM cases and the G cases without
   latitude dependence must then differ.
